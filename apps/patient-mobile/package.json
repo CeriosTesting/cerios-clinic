@@ -4,6 +4,7 @@
 	"private": true,
 	"scripts": {
 		"android": "react-native run-android",
+		"ios": "react-native run-ios",
 		"start": "react-native start",
 		"typecheck": "tsc --noEmit"
 	},
@@ -31,6 +32,7 @@
 		"@babel/runtime": "^7.25.0",
 		"@react-native-community/cli": "20.1.0",
 		"@react-native-community/cli-platform-android": "20.1.0",
+		"@react-native-community/cli-platform-ios": "20.1.0",
 		"@react-native/babel-preset": "0.85.0",
 		"@react-native/metro-config": "0.85.0",
 		"@react-native/typescript-config": "0.85.0",

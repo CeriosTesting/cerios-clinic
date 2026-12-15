@@ -1,8 +1,39 @@
-# Patient Mobile App (Android)
+# Patient Mobile App
 
-The patient mobile app is a React Native Android app. **The backend services must be running first** (see the [Quick Start](README.md#quick-start-pre-built-images--no-clone-needed) section in the README).
+The patient mobile app is a React Native app for Android and iOS. **The backend services must be running first** (see the [Quick Start](README.md#quick-start-pre-built-images--no-clone-needed) section in the README).
+
+## iOS Simulator
+
+On a Mac, install Node.js 24, pnpm, the full Xcode app and an iOS Simulator runtime from Xcode Settings → Components. Open Xcode to complete its initial setup and accept its license. Select it for command-line builds:
+
+```bash
+sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
+```
+
+Adjust the path if Xcode is installed elsewhere. Install Ruby and Bundler (see the [CocoaPods installation guide](https://guides.cocoapods.org/using/getting-started.html)).
+
+From the monorepo root:
+
+```bash
+pnpm install
+pnpm run mobile:env:ios-simulator
+cd apps/patient-mobile
+bundle install
+cd ios
+bundle exec pod install
+cd ..
+pnpm run ios
+```
+
+The environment command overwrites `apps/patient-mobile/.env` with localhost URLs, which are suitable for the iOS Simulator. To switch back to Android, run `pnpm run mobile:env:emulator` from the monorepo root. Start the backend services before signing in. The first iOS build may take several minutes.
+
+Keep code signing enabled for simulator builds so the app can use Keychain to store login tokens.
+
+The simulator has no camera; use the photo library to test profile pictures. Physical iPhone builds require additional signing and network configuration.
 
 ---
+
+## Android
 
 ## Download the pre-built APK
 

@@ -4,6 +4,7 @@
 //
 // Usage:
 //   node apps/patient-mobile/setup-env.mjs emulator
+//   node apps/patient-mobile/setup-env.mjs ios-simulator
 //   node apps/patient-mobile/setup-env.mjs lan
 //   node apps/patient-mobile/setup-env.mjs lan --ip=192.168.1.42
 //
@@ -17,11 +18,12 @@ import path from "path";
 const profile = (process.argv[2] ?? "emulator").toLowerCase();
 const extraArgs = process.argv.slice(3);
 
-if (profile !== "emulator" && profile !== "lan") {
+if (profile !== "emulator" && profile !== "ios-simulator" && profile !== "lan") {
 	console.error(
-		"Invalid profile. Use one of: emulator, lan\n" +
+		"Invalid profile. Use one of: emulator, ios-simulator, lan\n" +
 			"Examples:\n" +
 			"  pnpm run mobile:env:emulator\n" +
+			"  pnpm run mobile:env:ios-simulator\n" +
 			"  pnpm run mobile:env:lan\n" +
 			"  pnpm run mobile:env:lan -- --ip=192.168.1.42\n"
 	);
@@ -65,6 +67,9 @@ function detectLanIpv4() {
 function resolveHost() {
 	if (profile === "emulator") {
 		return "10.0.2.2";
+	}
+	if (profile === "ios-simulator") {
+		return "localhost";
 	}
 
 	const argIp = extraArgs.find(arg => arg.startsWith("--ip="))?.slice("--ip=".length);
