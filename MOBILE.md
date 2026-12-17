@@ -4,13 +4,33 @@ The patient mobile app is a React Native app for Android and iOS. **The backend 
 
 ## iOS Simulator
 
-### Prerequisites
+### Download a pre-built app
+
+On an Apple silicon or Intel Mac with Xcode and an iOS Simulator runtime installed:
+
+1. Download `cerios-patient-ios-simulator-*.zip` from the [Releases page](https://github.com/CeriosTesting/cerios-clinic/releases) and unzip it.
+2. Open and boot an iOS Simulator. If multiple simulators are booted, replace `booted` below with the desired device's UDID from `xcrun simctl list devices`.
+3. From the directory containing `PatientMobile.app`, install and launch it:
+
+   ```bash
+   export DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer
+   xcrun simctl install booted PatientMobile.app
+   xcrun simctl launch booted com.cerios.patient
+   ```
+
+Adjust `DEVELOPER_DIR` if Xcode is installed elsewhere. The app is a standalone simulator build: it does not need Metro or a local build. Its API and login URLs point to `localhost`, so start the backend services on the same Mac before signing in. It cannot be installed on a physical iPhone.
+
+To publish a new build, first push the workflow to the default branch. Then run **Actions → Build iOS Simulator App → Run workflow**, select the source branch or tag, and enter a release version (for example `v1.0.0`). The workflow creates the release if needed and attaches the zip; an existing tag must point to the selected commit. It can share a release with the Android APK.
+
+### Build from source
+
+#### Prerequisites
 
 On a Mac, install Node.js 24, pnpm, Ruby, and Bundler. The repository pins pnpm; with Node.js 24, enable Corepack by running `corepack enable`. Install the full Xcode app and an iOS Simulator runtime, then open Xcode once to complete setup and accept its license. See the [CocoaPods installation guide](https://guides.cocoapods.org/using/getting-started.html) for Ruby and Bundler.
 
 If Xcode is not installed at `/Applications/Xcode.app`, replace that path in the commands below. On Xcode 27 or later, boot the simulator in Device Hub before running the app.
 
-### Set up and run
+#### Set up and run
 
 From the monorepo root, run:
 
