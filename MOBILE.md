@@ -4,33 +4,31 @@ The patient mobile app is a React Native app for Android and iOS. **The backend 
 
 ## iOS Simulator
 
-On a Mac, install Node.js 24, pnpm, the full Xcode app and an iOS Simulator runtime from Xcode Settings → Components. Open Xcode to complete its initial setup and accept its license. Optionally select it for all command-line builds:
+### Prerequisites
 
-```bash
-sudo xcode-select --switch /Applications/Xcode.app/Contents/Developer
-```
+On a Mac, install Node.js 24, pnpm, Ruby, and Bundler. The repository pins pnpm; with Node.js 24, enable Corepack by running `corepack enable`. Install the full Xcode app and an iOS Simulator runtime, then open Xcode once to complete setup and accept its license. See the [CocoaPods installation guide](https://guides.cocoapods.org/using/getting-started.html) for Ruby and Bundler.
 
-Adjust the path if Xcode is installed elsewhere. Install Ruby and Bundler (see the [CocoaPods installation guide](https://guides.cocoapods.org/using/getting-started.html)).
+If Xcode is not installed at `/Applications/Xcode.app`, replace that path in the commands below. On Xcode 27 or later, boot the simulator in Device Hub before running the app.
 
-On Xcode 27 or later, boot the simulator in Device Hub before running the app; otherwise it may start without showing a window.
+### Set up and run
 
-From the monorepo root, install the dependencies, configure the environment, and run the app:
+From the monorepo root, run:
 
 ```bash
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:simulator:setup
 ```
 
-After setup, build, install, and launch the app again with:
+This installs workspace dependencies, configures the simulator environment, installs CocoaPods dependencies, and builds, installs, and launches the app. The first build may take several minutes.
+
+To build, install, and launch again after code changes:
 
 ```bash
 DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:simulator
 ```
 
-The setup command overwrites `apps/patient-mobile/.env` with localhost URLs, which are suitable for the iOS Simulator. To switch back to Android, run `pnpm run mobile:env:emulator` from the monorepo root. Start the backend services before signing in. The first iOS build may take several minutes.
+The setup command overwrites `apps/patient-mobile/.env` with localhost URLs for the iOS Simulator. To switch back to Android, run `pnpm run mobile:env:emulator` from the monorepo root. Start the backend services before signing in (see [Quick Start](README.md#quick-start-pre-built-images--no-clone-needed)).
 
-Keep code signing enabled for simulator builds so the app can use Keychain to store login tokens.
-
-The simulator has no camera; use the photo library to test profile pictures. Physical iPhone builds require additional signing and network configuration.
+Keep code signing enabled so the app can use Keychain to store login tokens. The simulator has no camera; use the photo library to test profile pictures. Physical iPhone builds require additional signing and network configuration and are not covered here.
 
 ---
 
