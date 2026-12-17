@@ -26,6 +26,8 @@
 		"mobile:env:emulator": "node apps/patient-mobile/setup-env.mjs emulator",
 		"mobile:env:ios-simulator": "node apps/patient-mobile/setup-env.mjs ios-simulator",
 		"mobile:env:lan": "node apps/patient-mobile/setup-env.mjs lan",
+		"mobile:ios:simulator": "pnpm --filter @clinic/patient-mobile run ios",
+		"mobile:ios:simulator:setup": "pnpm install && pnpm run mobile:env:ios-simulator && cd apps/patient-mobile && bundle install && cd ios && bundle exec pod install && cd ../../.. && pnpm run mobile:ios:simulator",
 		"mobile:release": "cd apps/patient-mobile/android && gradlew.bat assembleRelease",
 		"mobile:release:clean": "cd apps/patient-mobile/android && node -e \"const fs=require('fs');['app/.cxx','app/build','build'].forEach(d=>{try{fs.rmSync(d,{recursive:true,force:true})}catch{}})\" && gradlew.bat app:clean assembleRelease",
 		"mobile:release:install": "cd apps/patient-mobile/android && gradlew.bat installRelease",
