@@ -51,7 +51,7 @@ export default function DoctorsScreen(): React.JSX.Element {
 					<View style={styles.empty}>
 						<Text style={styles.emptyText}>No doctors available.</Text>
 					</View>
-				) : null
+				) : undefined
 			}
 		/>
 	);

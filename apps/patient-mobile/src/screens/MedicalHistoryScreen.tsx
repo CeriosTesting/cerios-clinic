@@ -46,7 +46,7 @@ export default function MedicalHistoryScreen(): React.JSX.Element {
 					<View style={styles.empty}>
 						<Text style={styles.emptyText}>No completed appointments yet.</Text>
 					</View>
-				) : null
+				) : undefined
 			}
 		/>
 	);

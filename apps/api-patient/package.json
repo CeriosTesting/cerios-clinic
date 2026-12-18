@@ -17,6 +17,7 @@
 		"@nestjs/platform-express": "catalog:",
 		"@nestjs/swagger": "catalog:",
 		"@nestjs/throttler": "catalog:",
+		"@prisma/client": "catalog:",
 		"class-transformer": "catalog:",
 		"class-validator": "catalog:",
 		"jwks-rsa": "catalog:",

@@ -665,7 +665,8 @@ The verification link should start with `http://localhost:8180/realms/clinic/log
 | `pnpm run db:studio`                       | Open Prisma Studio (visual DB browser) at http://localhost:5555                         |
 | `pnpm run dev`                             | Start all 6 web apps in development mode (keep running while testing mobile)            |
 | `pnpm run build`                           | Build all packages and apps for production                                              |
-| `pnpm run typecheck`                       | Type-check all packages and apps without emitting files                                 |
+| `pnpm run typecheck`                       | Build shared packages, then type-check all apps                                         |
+| `pnpm run lint`                            | Build shared packages, then run Oxlint rules and TypeScript diagnostics                 |
 | `pnpm run docker:up`                       | Build and start everything via Docker (no Node.js required for testing)                 |
 | `pnpm run docker:down`                     | Stop all Docker containers (including apps)                                             |
 | `pnpm run docker:reset`                    | Wipe all data and rebuild everything from scratch                                       |

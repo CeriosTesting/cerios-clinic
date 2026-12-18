@@ -99,7 +99,7 @@ export default function PrescriptionsScreen(): React.JSX.Element {
 							<Text style={styles.emptyTitle}>No prescriptions</Text>
 							<Text style={styles.emptyHint}>Your prescriptions from completed appointments will appear here.</Text>
 						</View>
-					) : null
+					) : undefined
 				}
 			/>
 		</View>

@@ -31,7 +31,7 @@ const AuthContext = createContext<AuthContextValue | null>(null);
 export function AuthProvider({ children }: { children: React.ReactNode }): React.JSX.Element {
 	const [user, setUser] = useState<AuthUser | null>(null);
 	const [isLoading, setIsLoading] = useState(true);
-	const appState = useRef<AppStateStatus>(AppState.currentState);
+	const appState = useRef<string | null | undefined>(AppState.currentState);
 	// Guards against two simultaneous proactive refresh calls (e.g. AppState fires twice)
 	const isProactiveRefreshing = useRef(false);
 
@@ -70,7 +70,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }): React
 	// Refresh token when app returns to foreground
 	useEffect(() => {
 		const handleForeground = async (next: AppStateStatus): Promise<void> => {
-			if (appState.current.match(/inactive|background/) && next === "active") {
+			if (appState.current?.match(/inactive|background/) && next === "active") {
 				if (isProactiveRefreshing.current) return;
 				const stored = await getStoredTokens();
 				if (stored && (await isTokenExpiringSoon(stored))) {

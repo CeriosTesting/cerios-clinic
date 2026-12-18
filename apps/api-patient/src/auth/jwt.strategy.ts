@@ -4,7 +4,7 @@ import { getApiRuntimeEnv } from "../config/env";
 
 export type { KeycloakTokenPayload };
 
-export const JwtStrategy = createJwtStrategy({
+export const JwtStrategy: ReturnType<typeof createJwtStrategy> = createJwtStrategy({
 	requiredRole: "patient",
 	keycloak: getApiRuntimeEnv().keycloak,
 });

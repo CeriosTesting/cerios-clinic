@@ -438,6 +438,9 @@ importers:
       '@nestjs/throttler':
         specifier: 'catalog:'
         version: 6.8.0(@nestjs/common@12.7.3(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@11.0.0))(@nestjs/core@12.7.3)(reflect-metadata@0.2.2)
+      '@prisma/client':
+        specifier: 'catalog:'
+        version: 7.10.1(prisma@7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2)
       axios:
         specifier: 'catalog:'
         version: 1.22.0(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0)
@@ -508,6 +511,9 @@ importers:
       '@nestjs/throttler':
         specifier: 'catalog:'
         version: 6.8.0(@nestjs/common@12.7.3(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@11.0.0))(@nestjs/core@12.7.3)(reflect-metadata@0.2.2)
+      '@prisma/client':
+        specifier: 'catalog:'
+        version: 7.10.1(prisma@7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2)
       axios:
         specifier: 'catalog:'
         version: 1.22.0(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0)
@@ -581,6 +587,9 @@ importers:
       '@nestjs/throttler':
         specifier: 'catalog:'
         version: 6.8.0(@nestjs/common@12.7.3(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@11.0.0))(@nestjs/core@12.7.3)(reflect-metadata@0.2.2)
+      '@prisma/client':
+        specifier: 'catalog:'
+        version: 7.10.1(prisma@7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2)
       axios:
         specifier: 'catalog:'
         version: 1.22.0(debug@4.4.3(supports-color@11.0.0))(supports-color@11.0.0)
@@ -651,6 +660,9 @@ importers:
       '@nestjs/throttler':
         specifier: 'catalog:'
         version: 6.8.0(@nestjs/common@12.7.3(class-transformer@0.5.1)(class-validator@0.14.4)(reflect-metadata@0.2.2)(rxjs@7.8.2)(supports-color@11.0.0))(@nestjs/core@12.7.3)(reflect-metadata@0.2.2)
+      '@prisma/client':
+        specifier: 'catalog:'
+        version: 7.10.1(prisma@7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2)
       class-transformer:
         specifier: 'catalog:'
         version: 0.5.1
@@ -998,9 +1010,15 @@ importers:
       '@clinic/database':
         specifier: workspace:*
         version: link:../database
+      '@clinic/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
       '@prisma/adapter-pg':
         specifier: 'catalog:'
         version: 7.10.1
+      '@prisma/client':
+        specifier: 'catalog:'
+        version: 7.10.1(prisma@7.10.1(@types/node@26.6.12)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(typescript@7.1.2))(typescript@7.1.2)
       compression:
         specifier: ^1.8.2
         version: 1.8.2(supports-color@11.0.0)
@@ -1038,6 +1056,9 @@ importers:
       '@types/compression':
         specifier: ^1.8.1
         version: 1.8.1
+      '@types/express':
+        specifier: 'catalog:'
+        version: 5.0.6
       '@types/nodemailer':
         specifier: ^8.0.2
         version: 8.0.2
