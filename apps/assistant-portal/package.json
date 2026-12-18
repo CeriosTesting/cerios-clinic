@@ -11,7 +11,7 @@
 	},
 	"dependencies": {
 		"@clinic/portal-common": "workspace:*",
-		"@tanstack/react-table": "^8.21.3",
+		"@tanstack/react-table": "^9.3.1",
 		"axios": "catalog:",
 		"class-variance-authority": "catalog:",
 		"clsx": "catalog:",
@@ -20,8 +20,8 @@
 		"react": "catalog:",
 		"react-datepicker": "^9.1.0",
 		"react-dom": "catalog:",
-		"react-hook-form": "^7.72.1",
-		"react-hot-toast": "^2.6.0",
+		"react-hook-form": "^7.93.0",
+		"react-hot-toast": "^2.6.1",
 		"react-router-dom": "catalog:",
 		"react-select": "^5.10.2",
 		"tailwind-merge": "catalog:"

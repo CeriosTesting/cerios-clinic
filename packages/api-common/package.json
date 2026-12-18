@@ -15,10 +15,10 @@
 	"dependencies": {
 		"@clinic/database": "workspace:*",
 		"@prisma/adapter-pg": "catalog:",
-		"compression": "^1.8.1",
-		"helmet": "^8.0.0",
+		"compression": "^1.8.2",
+		"helmet": "^9.0.0",
 		"jwks-rsa": "catalog:",
-		"nodemailer": "^8.0.5",
+		"nodemailer": "^10.6.7",
 		"passport-jwt": "catalog:",
 		"rxjs": "catalog:"
 	},
@@ -29,7 +29,7 @@
 		"@nestjs/platform-express": "catalog:",
 		"@nestjs/swagger": "catalog:",
 		"@types/compression": "^1.8.1",
-		"@types/nodemailer": "^8.0.0",
+		"@types/nodemailer": "^8.0.2",
 		"@types/passport-jwt": "catalog:",
 		"typescript": "catalog:"
 	},
