@@ -40,6 +40,20 @@ DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:sim
 
 This installs workspace dependencies, configures the simulator environment, installs CocoaPods dependencies, and builds, installs, and launches the app. The first build may take several minutes.
 
+After changing React Native or other JavaScript dependencies, stop any existing Metro server and restart it from the monorepo root:
+
+```bash
+pnpm --filter @clinic/patient-mobile start --reset-cache
+```
+
+After upgrading React Native, if the build reports a missing `React-Core-prebuilt/Headers/module.modulemap`, update the prebuilt core pod to match the installed React Native version:
+
+```bash
+cd apps/patient-mobile/ios
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer bundle exec pod update React-Core-prebuilt --no-repo-update
+cd ../../..
+```
+
 To build, install, and launch again after code changes:
 
 ```bash
