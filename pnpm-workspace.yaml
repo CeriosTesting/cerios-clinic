@@ -117,10 +117,26 @@ minimumReleaseAgeExclude:
   - oxlint-tsgolint@7.1.2000
   - typescript@7.1.2
 
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - esbuild
+  - prisma
+
+ignoredBuiltDependencies:
+  - "@scarf/scarf"
+
 permissions:
+  "@prisma/engines":
+    build: true
+  "@scarf/scarf":
+    build: false
   "@tanstack/react-table":
     skills: [getting-started, migrate-v8-to-v9, table-state]
 
+  esbuild:
+    build: true
+  prisma:
+    build: true
 skills:
   dirs:
     - .agent/skills
