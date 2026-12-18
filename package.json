@@ -5,6 +5,7 @@
 	"author": "Ronald Veth - Cerios",
 	"scripts": {
 		"build": "pnpm --filter \"./packages/*\" build && pnpm --filter \"./apps/*\" build",
+		"check": "pnpm format:check && pnpm lint && pnpm typecheck",
 		"db:migrate": "pnpm --filter database migrate:dev",
 		"db:migrate:deploy": "pnpm --filter database migrate:deploy",
 		"db:reset": "pnpm --filter database migrate:reset",
@@ -21,10 +22,13 @@
 		"format:check": "oxfmt --check",
 		"infra:down": "docker compose -f infra/docker-compose.yml down",
 		"infra:up": "docker compose -f infra/docker-compose.yml up -d",
-		"lint": "oxlint --type-aware",
-		"lint:fix": "oxlint --type-aware --fix",
+		"lint": "pnpm --filter \"./packages/*\" build && oxlint --type-aware --type-check",
+		"lint:fix": "pnpm --filter \"./packages/*\" build && oxlint --type-aware --type-check --fix",
 		"mobile:env:emulator": "node apps/patient-mobile/setup-env.mjs emulator",
+		"mobile:env:ios-simulator": "node apps/patient-mobile/setup-env.mjs ios-simulator",
 		"mobile:env:lan": "node apps/patient-mobile/setup-env.mjs lan",
+		"mobile:ios:simulator": "pnpm --filter @clinic/patient-mobile run ios",
+		"mobile:ios:simulator:setup": "pnpm install && pnpm run mobile:env:ios-simulator && cd apps/patient-mobile && bundle install && cd ios && bundle exec pod install && cd ../../.. && pnpm run mobile:ios:simulator",
 		"mobile:release": "cd apps/patient-mobile/android && gradlew.bat assembleRelease",
 		"mobile:release:clean": "cd apps/patient-mobile/android && node -e \"const fs=require('fs');['app/.cxx','app/build','build'].forEach(d=>{try{fs.rmSync(d,{recursive:true,force:true})}catch{}})\" && gradlew.bat app:clean assembleRelease",
 		"mobile:release:install": "cd apps/patient-mobile/android && gradlew.bat installRelease",
@@ -39,21 +43,21 @@
 	"devDependencies": {
 		"@prisma/adapter-pg": "catalog:",
 		"@types/node": "catalog:",
-		"concurrently": "^9.2.1",
+		"concurrently": "^10.1.0",
 		"dotenv": "catalog:",
-		"dotenv-cli": "^11.0.0",
+		"dotenv-cli": "^11.1.0",
 		"kill-port": "^2.0.1",
-		"npm-check-updates": "^20.0.0",
-		"oxfmt": "^0.44.0",
-		"oxlint": "^1.59.0",
-		"oxlint-tsgolint": "^0.20.0",
+		"npm-check-updates": "^23.1.1",
+		"oxfmt": "^0.83.0",
+		"oxlint": "^1.98.0",
+		"oxlint-tsgolint": "^7.1.2000",
 		"pg": "catalog:",
 		"ts-node-dev": "^2.0.0",
 		"typescript": "catalog:"
 	},
 	"engines": {
 		"node": "^24",
-		"pnpm": "^9"
+		"pnpm": "^12"
 	},
-	"packageManager": "pnpm@9.15.9"
+	"packageManager": "pnpm@12.29.0"
 }

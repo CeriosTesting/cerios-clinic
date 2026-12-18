@@ -7,55 +7,119 @@ packages:
 # due to React Native toolchain constraints (react, typescript, @types/react).
 catalog:
   # --- Shared ---
-  typescript: ^6.0.2
-  "@types/node": ^25.5.2
-  tsx: ^4.21.0
+  typescript: ^5.9.3
+  "@types/node": ^26.6.12
+  tsx: ^4.23.16
 
   # --- Frontend runtime ---
-  react: ^19.2.5
-  react-dom: ^19.2.5
-  react-router-dom: ^7.14.0
-  keycloak-js: ^26.2.3
-  axios: ^1.15.0
-  lucide-react: ^1.7.0
+  react: ^19.3.1
+  react-dom: ^19.3.1
+  react-router-dom: ^7.18.8
+  keycloak-js: ^26.2.5
+  axios: ^1.22.0
+  lucide-react: ^1.94.0
   clsx: ^2.1.1
-  tailwind-merge: ^3.5.0
+  tailwind-merge: ^3.7.3
   class-variance-authority: ^0.7.1
 
   # --- Frontend build / dev ---
-  vite: ^8.0.7
-  "@vitejs/plugin-react": ^6.0.1
+  vite: ^8.4.4
+  "@vitejs/plugin-react": ^6.3.1
   tailwindcss: ^3.4.17
-  autoprefixer: ^10.4.27
-  postcss: ^8.5.9
-  "@types/react": ^19.2.14
-  "@types/react-dom": ^19.2.3
+  autoprefixer: ^10.7.1
+  postcss: ^8.5.35
+  "@types/react": ^19.3.4
+  "@types/react-dom": ^19.3.0
 
   # --- Backend runtime ---
-  "@nestjs/common": ^11.1.18
-  "@nestjs/core": ^11.1.18
-  "@nestjs/passport": ^11.0.5
-  "@nestjs/platform-express": ^11.1.18
-  "@nestjs/swagger": ^11.2.6
-  "@nestjs/throttler": ^6.4.0
+  "@nestjs/common": ^12.7.3
+  "@nestjs/core": ^12.7.3
+  "@nestjs/passport": ^12.0.2
+  "@nestjs/platform-express": ^12.7.3
+  "@nestjs/swagger": ^12.1.3
+  "@nestjs/throttler": ^6.8.0
   class-validator: ^0.14.2
   class-transformer: ^0.5.1
   passport: ^0.7.0
   passport-jwt: ^4.0.1
-  jwks-rsa: ^4.0.1
+  jwks-rsa: ^4.1.0
   reflect-metadata: ^0.2.2
   rxjs: ^7.8.2
 
   # --- Backend types ---
   "@types/express": ^5.0.6
-  "@types/passport-jwt": ^4.0.1
+  "@types/passport-jwt": ^4.0.2
 
   # --- Prisma / DB ---
-  "@prisma/adapter-pg": ^7.7.0
-  "@prisma/client": ^7.7.0
-  prisma: ^7.7.0
-  pg: ^8.20.0
-  "@types/pg": ^8.20.0
+  "@prisma/adapter-pg": ^7.10.1
+  "@prisma/client": ^7.10.1
+  prisma: ^7.10.1
+  pg: ^8.23.1
+  "@types/pg": ^8.23.1
 
   # --- Misc ---
-  dotenv: ^17.4.1
+  dotenv: ^18.0.10
+
+minimumReleaseAgeExclude:
+  - "@nestjs/common@12.7.3"
+  - "@nestjs/core@12.7.3"
+  - "@nestjs/platform-express@12.7.3"
+  - "@oxlint-tsgolint/darwin-arm64@7.1.2000"
+  - "@oxlint-tsgolint/darwin-x64@7.1.2000"
+  - "@oxlint-tsgolint/linux-arm64@7.1.2000"
+  - "@oxlint-tsgolint/linux-x64@7.1.2000"
+  - "@oxlint-tsgolint/win32-arm64@7.1.2000"
+  - "@oxlint-tsgolint/win32-x64@7.1.2000"
+  - "@radix-ui/react-alert-dialog@1.2.6"
+  - "@radix-ui/react-arrow@1.1.21"
+  - "@radix-ui/react-collection@1.2.4"
+  - "@radix-ui/react-dialog@1.3.6"
+  - "@radix-ui/react-dismissable-layer@1.2.5"
+  - "@radix-ui/react-dropdown-menu@2.3.1"
+  - "@radix-ui/react-focus-scope@1.3.5"
+  - "@radix-ui/react-label@2.1.21"
+  - "@radix-ui/react-menu@2.3.1"
+  - "@radix-ui/react-popper@1.5.1"
+  - "@radix-ui/react-portal@1.3.1"
+  - "@radix-ui/react-presence@1.1.15"
+  - "@radix-ui/react-primitive@2.2.4"
+  - "@radix-ui/react-roving-focus@1.2.6"
+  - "@radix-ui/react-select@2.5.1"
+  - "@radix-ui/react-separator@1.2.4"
+  - "@radix-ui/react-slot@1.5.4"
+  - "@radix-ui/react-toast@1.3.6"
+  - "@radix-ui/react-use-controllable-state@1.3.4"
+  - "@radix-ui/react-visually-hidden@1.2.17"
+  - "@radix-ui/utils@0.0.6"
+  - "@tanstack/query-core@5.108.8"
+  - "@tanstack/react-query@5.108.8"
+  - oxlint-tsgolint@7.1.2000
+
+onlyBuiltDependencies:
+  - "@prisma/engines"
+  - esbuild
+  - prisma
+
+ignoredBuiltDependencies:
+  - "@scarf/scarf"
+
+permissions:
+  "@prisma/engines":
+    build: true
+  "@scarf/scarf":
+    build: false
+  "@tanstack/react-table":
+    skills: [getting-started, migrate-v8-to-v9, table-state]
+
+  esbuild:
+    build: true
+  prisma:
+    build: true
+skills:
+  dirs:
+    - .agent/skills
+    - .agents/skills
+    - .claude/skills
+    - .cursor/skills
+    - .gemini/skills
+    - .github/skills

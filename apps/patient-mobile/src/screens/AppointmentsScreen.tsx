@@ -84,7 +84,7 @@ export default function AppointmentsScreen(): React.JSX.Element {
 						}}
 					/>
 				}
-				ListHeaderComponent={upcoming.length > 0 ? <SectionHeader title="Upcoming" /> : null}
+				ListHeaderComponent={upcoming.length > 0 ? <SectionHeader title="Upcoming" /> : undefined}
 				renderItem={renderItem}
 				ListEmptyComponent={
 					!isLoading ? (
@@ -93,7 +93,7 @@ export default function AppointmentsScreen(): React.JSX.Element {
 							<Text style={styles.emptyText}>No appointments found.</Text>
 							<Text style={styles.emptyHint}>Contact your clinic to schedule one.</Text>
 						</View>
-					) : null
+					) : undefined
 				}
 				contentContainerStyle={styles.list}
 			/>

@@ -1,6 +1,6 @@
 import { fromDateTimeLocalValue, toDateTimeLocalValue } from "@clinic/portal-common";
-import type { Appointment, AppointmentStatusChange, Prescription } from "@clinic/shared-types";
 import { ALLOWED_TRANSITIONS as TRANSITIONS } from "@clinic/shared-types";
+import type { Appointment, AppointmentStatusChange, Prescription } from "@clinic/shared-types";
 import React, { useEffect, useState } from "react";
 import { useParams, Link } from "react-router-dom";
 
