@@ -39,7 +39,7 @@ export class FeatureTogglesService implements OnModuleInit {
 				key,
 				enabled: data.enabled ?? false,
 				description: data.description,
-				config: data.config ?? Prisma.JsonNull,
+				...(data.config !== undefined && { config: data.config }),
 			},
 		});
 	}

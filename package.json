@@ -5,6 +5,7 @@
 	"author": "Ronald Veth - Cerios",
 	"scripts": {
 		"build": "pnpm --filter \"./packages/*\" build && pnpm --filter \"./apps/*\" build",
+		"check": "pnpm format:check && pnpm lint && pnpm typecheck",
 		"db:migrate": "pnpm --filter database migrate:dev",
 		"db:migrate:deploy": "pnpm --filter database migrate:deploy",
 		"db:reset": "pnpm --filter database migrate:reset",
