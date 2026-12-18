@@ -1,5 +1,5 @@
-import type { Patient } from "@clinic/shared-types";
 import { FEATURE_TOGGLE_KEYS } from "@clinic/shared-types";
+import type { Patient } from "@clinic/shared-types";
 import React, { useEffect, useState } from "react";
 
 import api from "../api";

@@ -1,7 +1,7 @@
 import "react-datepicker/dist/react-datepicker.css";
 
-import type { Appointment, AppointmentStatusChange } from "@clinic/shared-types";
 import { ALLOWED_TRANSITIONS } from "@clinic/shared-types";
+import type { Appointment, AppointmentStatusChange } from "@clinic/shared-types";
 import React, { useEffect, useState } from "react";
 import DatePicker from "react-datepicker";
 import { useForm, Controller } from "react-hook-form";
