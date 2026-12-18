@@ -38,7 +38,7 @@
 		"@react-native/metro-config": "0.89.1",
 		"@react-native/typescript-config": "0.89.1",
 		"@types/react": "^19.3.4",
-		"typescript": "^7.1.2"
+		"typescript": "^5.9.3"
 	},
 	"engines": {
 		"node": "^24"
