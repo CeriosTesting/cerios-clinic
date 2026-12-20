@@ -117,6 +117,8 @@ From the monorepo root:
 pnpm install
 ```
 
+The Android commands below work on Windows, macOS, and Linux; they select the appropriate Gradle wrapper automatically.
+
 ### Step 2 — Generate Android configuration
 
 ```bash
