@@ -294,9 +294,9 @@ clinic-monorepo/
 
 ---
 
-## Patient Mobile App (Android)
+## Patient Mobile App (Android and iOS)
 
-For building and running the React Native Android app, see **[MOBILE.md](MOBILE.md)**.
+For building, running, and publishing the React Native mobile app, see **[MOBILE.md](MOBILE.md)**.
 
 ---
 

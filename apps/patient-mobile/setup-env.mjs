@@ -40,6 +40,7 @@ function isValidIpv4(ip) {
 		if (!/^\d+$/.test(part)) return false;
 		const n = Number(part);
 		if (n < 0 || n > 255) return false;
+		if (String(n) !== part) return false;
 	}
 	return true;
 }

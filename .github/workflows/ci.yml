@@ -47,5 +47,5 @@ jobs:
         with:
           node-version-file: ".nvmrc"
 
-      - name: Test mobile Gradle scripts
-        run: node --test apps/patient-mobile/gradle.test.mjs
+      - name: Test mobile scripts
+        run: pnpm mobile:test

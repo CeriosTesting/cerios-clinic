@@ -4,7 +4,7 @@
 // to redirect Gradle to the Android Studio bundled JBR.
 //
 // Usage:  node apps/patient-mobile/setup-android.mjs
-//   or:   pnpm mobile:setup   (from the monorepo root)
+//   or:   pnpm mobile:android:setup   (from the monorepo root)
 
 import { spawnSync } from "child_process";
 import fs from "fs";

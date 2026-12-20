@@ -2,6 +2,76 @@
 
 The patient mobile app is a React Native app for Android and iOS. **The backend services must be running first** (see the [Quick Start](README.md#quick-start-pre-built-images--no-clone-needed) section in the README).
 
+## Mobile commands
+
+Run these commands from the monorepo root with Node.js 24 and the pnpm version pinned in `package.json`. Android calls its simulator an emulator; the commands use `simulator` for both platforms. Install the platform prerequisites below and run the appropriate setup command before building.
+
+| Purpose                                           | Android                                       | iOS                                       |
+| ------------------------------------------------- | --------------------------------------------- | ----------------------------------------- |
+| Install dependencies and configure native tooling | `pnpm mobile:android:setup`                   | `pnpm mobile:ios:setup`                   |
+| Build a standalone simulator artifact             | `pnpm mobile:android:build:simulator`         | `pnpm mobile:ios:build:simulator`         |
+| Build, install, and launch                        | `pnpm mobile:android:run:local`               | `pnpm mobile:ios:run:local`               |
+| Install and launch an existing artifact           | `pnpm mobile:android:run:prebuilt <apk>`      | `pnpm mobile:ios:run:prebuilt <app>`      |
+| Run a Metro-based debug build                     | `pnpm mobile:android:dev`                     | `pnpm mobile:ios:dev`                     |
+| Start the GitHub release workflow                 | `pnpm mobile:android:publish <version> <ref>` | `pnpm mobile:ios:publish <version> <ref>` |
+
+Boot the target first. The run commands default to the Android emulator (`adb -e`) or a booted iOS simulator (`simctl booted`). To select a specific device, append its Android serial or iOS simulator UDID after the artifact path for `run:prebuilt`, or as the only argument for `run:local`. See `adb devices` or `xcrun simctl list devices`.
+
+```bash
+# Examples: replace the paths and device IDs with your own.
+pnpm run mobile:android:run:prebuilt "./downloads/patient.apk" emulator-5554
+pnpm run mobile:ios:run:prebuilt "./downloads/PatientMobile.app" SIMULATOR_UDID
+pnpm run mobile:ios:run:local SIMULATOR_UDID
+```
+
+Android commands that install an APK need `adb` on `PATH`. iOS commands require macOS and Xcode; set `DEVELOPER_DIR` to the Xcode developer directory if necessary. Neither `run:local` nor `run:prebuilt` starts the emulator or simulator.
+
+The prebuilt commands never build or download an artifact. Unzip the iOS release first and pass the path to `PatientMobile.app`. Standalone builds do not need Metro and are written to:
+
+- Android: `apps/patient-mobile/android/app/build/outputs/apk/release/app-release.apk`
+- iOS: `apps/patient-mobile/ios/build/mobile-simulator/Build/Products/Release-iphonesimulator/PatientMobile.app`
+
+Simulator build, `run:local`, and dev commands **overwrite** `apps/patient-mobile/.env` with their platform's localhost profile. Configuration is embedded at build time: Android uses `10.0.2.2`, iOS uses `localhost`. Changing `.env` does not change an existing artifact. Other dotenv files or environment variables can override these settings. Back up custom configuration before running these commands; use the LAN instructions below for physical devices. Passing a physical Android device serial to `run:local` does not change the emulator URLs.
+
+### Environment profiles
+
+These commands only generate `apps/patient-mobile/.env`; they do not build or install the app. Each overwrites the existing file with the API, Keycloak, realm, and client settings for that profile.
+
+| Command                             | Target                      | Host                          |
+| ----------------------------------- | --------------------------- | ----------------------------- |
+| `pnpm run mobile:env:emulator`      | Android emulator            | `10.0.2.2`                    |
+| `pnpm run mobile:env:ios-simulator` | iOS simulator               | `localhost`                   |
+| `pnpm run mobile:env:lan`           | Device on the local network | Detected private IPv4 address |
+
+For LAN, the first available private IPv4 address is selected automatically. Set `MOBILE_LAN_IP`, or provide `--ip` to override it explicitly (the argument takes precedence). Only private IPv4 addresses are accepted. For example:
+
+```bash
+pnpm run mobile:env:lan -- --ip=192.168.1.42
+```
+
+Verify that the device can reach the chosen address and that the backend services are running. After generating a LAN profile, use an Android configured build below; simulator builds and dev commands replace it.
+
+### Android builds with an existing environment
+
+| Command                                    | Behavior                                                                                                                   |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------- |
+| `pnpm run mobile:android:build:configured` | Build a standalone release APK without changing `.env`.                                                                    |
+| `pnpm run mobile:android:build:install`    | Build and install the release APK with Gradle without changing `.env`; does not launch it.                                 |
+| `pnpm run mobile:android:build:clean`      | Remove Android native/build caches and outputs, then rebuild the release APK without changing `.env`; does not install it. |
+
+The clean command removes `android/app/.cxx`, `android/app/build`, and `android/build`, then runs Gradle's `app:clean` and `assembleRelease`. Do not run it concurrently with an Android Studio or Gradle build.
+
+### Publishing
+
+Publishing requires the GitHub CLI (`gh`) authenticated for this repository and permission to run Actions. Both commands take a version tag followed by a source branch or tag:
+
+```bash
+pnpm run mobile:android:publish v1.0.0 main
+pnpm run mobile:ios:publish v1.0.0 main
+```
+
+Each command starts its workflow and returns without waiting; check the Actions run for completion. The workflow must exist on the default branch. An existing version tag must point to the selected ref's commit. These commands publish GitHub Release assets, not App Store or Play Store releases. The simulator `.app` cannot run on an iPhone; the default Android release uses a debug signing key unless release credentials are configured.
+
 ## iOS Simulator
 
 ### Download a pre-built app
@@ -35,12 +105,13 @@ If Xcode is not installed at `/Applications/Xcode.app`, replace that path in the
 From the monorepo root, run:
 
 ```bash
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:simulator:setup
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:setup
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:run:local
 ```
 
-This installs workspace dependencies, configures the simulator environment, installs CocoaPods dependencies, and builds, installs, and launches the app. The first build may take several minutes.
+The first command installs workspace and CocoaPods dependencies. The second configures the simulator environment, then builds, installs, and launches the standalone app. The first build may take several minutes.
 
-After changing React Native or other JavaScript dependencies, stop any existing Metro server and restart it from the monorepo root:
+For the Metro-based `mobile:ios:dev` workflow, after changing React Native or other JavaScript dependencies, stop any existing Metro server and restart it from the monorepo root:
 
 ```bash
 pnpm --filter @clinic/patient-mobile start --reset-cache
@@ -57,10 +128,10 @@ cd ../../..
 To build, install, and launch again after code changes:
 
 ```bash
-DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:simulator
+DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm run mobile:ios:run:local
 ```
 
-The setup command overwrites `apps/patient-mobile/.env` with localhost URLs for the iOS Simulator. To switch back to Android, run `pnpm run mobile:env:emulator` from the monorepo root. Start the backend services before signing in (see [Quick Start](README.md#quick-start-pre-built-images--no-clone-needed)).
+The local run command overwrites `apps/patient-mobile/.env` with localhost URLs for the iOS Simulator. To switch back to Android, run `pnpm run mobile:env:emulator` from the monorepo root. Start the backend services before signing in (see [Quick Start](README.md#quick-start-pre-built-images--no-clone-needed)).
 
 Keep code signing enabled so the app can use Keychain to store login tokens. The simulator has no camera; use the photo library to test profile pictures. Physical iPhone builds require additional signing and network configuration and are not covered here.
 
@@ -92,13 +163,13 @@ Follow the steps below if you need a custom build (e.g. for a physical device on
    ```bash
    corepack enable
    ```
-2. **Java (JDK 17 or newer)** — Download from https://adoptium.net. JDK 17, 21, or 25 all work. Verify:
+2. **Java** — Install JDK 21, as used by the Android release workflow, from https://adoptium.net. Verify:
    ```bash
    java -version
    ```
 3. **Android Studio** — Download from https://developer.android.com/studio. During setup, install the following via **SDK Manager** (Settings → Languages & Frameworks → Android SDK):
-   - Android SDK Platform (API 35 or higher)
-   - Android SDK Build-Tools
+   - Android SDK Platform and Build-Tools matching `compileSdkVersion` and `buildToolsVersion` in `apps/patient-mobile/android/build.gradle` (currently API 37 and 37.0.0)
+   - The NDK version specified in that file
    - Android Emulator
 4. **ANDROID_HOME environment variable** — Android Studio sets this automatically. Verify:
    ```powershell
@@ -114,18 +185,18 @@ Follow the steps below if you need a custom build (e.g. for a physical device on
 From the monorepo root:
 
 ```bash
-pnpm install
+pnpm run mobile:android:setup
 ```
 
-The Android commands below work on Windows, macOS, and Linux; they select the appropriate Gradle wrapper automatically.
+This installs workspace dependencies, configures the Android SDK, and installs the mobile app's local npm dependencies required by the current Android build. The Android commands below work on Windows, macOS, and Linux; they select the appropriate Gradle wrapper automatically.
 
 ### Step 2 — Generate Android configuration
 
 ```bash
-pnpm run mobile:setup
+node apps/patient-mobile/setup-android.mjs
 ```
 
-This detects your Android SDK and writes `apps/patient-mobile/android/local.properties`. It also patches Gradle's JDK config if your system JDK is newer than 21.
+The setup command in step 1 already runs this; use it separately if you need to regenerate the configuration. It detects your Android SDK and writes `apps/patient-mobile/android/local.properties`. For a system JDK newer than 21, it attempts to add Android Studio's bundled JBR as `org.gradle.java.home` in the user's Gradle properties if that setting is not already present. Check that the selected JBR is compatible with the project's Gradle version.
 
 ### Step 3 — Configure environment
 
@@ -174,16 +245,16 @@ pnpm run mobile:env:lan -- --ip=192.168.1.42
 
 Make sure Docker services are running, then from the monorepo root:
 
-**One-command emulator flow (steps 2–3 included):**
+**Emulator flow (after setup):**
 
 ```bash
-pnpm run mobile:test:emulator
+pnpm run mobile:android:run:local
 ```
 
-**Or, if you already ran steps 2–3 manually:**
+**For a physical device using the LAN profile from step 3:**
 
 ```bash
-pnpm run mobile:release:install
+pnpm run mobile:android:build:install
 ```
 
 The first build takes 2–5 minutes. Subsequent builds are much faster (Gradle caches results).
@@ -216,23 +287,24 @@ All patient test accounts are listed in the [Test Accounts](README.md#test-accou
 ## Rebuilding after code changes
 
 ```bash
-pnpm run mobile:release:install
+pnpm run mobile:android:build:install
 ```
 
 To do a clean rebuild (if you hit build errors):
 
 ```bash
-pnpm run mobile:release:clean
+pnpm run mobile:android:build:clean
 ```
 
 ---
 
 ## Troubleshooting
 
-| Problem                         | Solution                                                                                                               |
-| ------------------------------- | ---------------------------------------------------------------------------------------------------------------------- |
-| `SDK location not found`        | Run `pnpm run mobile:setup` or create `apps/patient-mobile/android/local.properties` manually                          |
-| CMake errors with stale cache   | Delete `apps/patient-mobile/android/app/.cxx`, `app/build`, and `android/build` folders, then rebuild                  |
-| `adb devices` shows nothing     | Check USB cable, enable USB Debugging on device, or start the emulator                                                 |
-| App cannot reach API / Keycloak | Verify Docker services are running and `.env` has the correct IP (`10.0.2.2` for emulator, LAN IP for physical device) |
-| Concurrent Gradle build error   | Close Android Studio or wait for its build to finish before running CLI builds                                         |
+| Problem                                          | Solution                                                                                                                                                                                                                         |
+| ------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `SDK location not found`                         | Run `node apps/patient-mobile/setup-android.mjs` or create `apps/patient-mobile/android/local.properties` manually                                                                                                               |
+| CMake errors with stale cache                    | Delete `apps/patient-mobile/android/app/.cxx`, `app/build`, and `android/build` folders, then rebuild                                                                                                                            |
+| `adb devices` shows nothing                      | Check USB cable, enable USB Debugging on device, or start the emulator                                                                                                                                                           |
+| App cannot reach API / Keycloak                  | Verify Docker services are running and `.env` has the correct IP (`10.0.2.2` for emulator, LAN IP for physical device)                                                                                                           |
+| Concurrent Gradle build error                    | Close Android Studio or wait for its build to finish before running CLI builds                                                                                                                                                   |
+| AGP/Kotlin plugin or Android AAR metadata errors | Check Gradle and native dependency compatibility. An AGP 9 Kotlin plugin conflict and an image-picker compile SDK mismatch have been observed; these require native dependency/build configuration updates, not a clean rebuild. |
