@@ -5,6 +5,31 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
+void test("mobile Android configuration remains compatible with the React Native release", () => {
+	const mobileDir = import.meta.dirname;
+	const gradleProperties = fs.readFileSync(path.join(mobileDir, "android/gradle.properties"), "utf8");
+	const appBuildGradle = fs.readFileSync(path.join(mobileDir, "android/app/build.gradle"), "utf8");
+	const packageJson = JSON.parse(fs.readFileSync(path.join(mobileDir, "package.json"), "utf8"));
+	const packageLock = JSON.parse(fs.readFileSync(path.join(mobileDir, "package-lock.json"), "utf8"));
+
+	assert.match(gradleProperties, /^android\.builtInKotlin=false$/m);
+	assert.match(gradleProperties, /^android\.newDsl=false$/m);
+	assert.match(appBuildGradle, /getDefaultProguardFile\("proguard-android-optimize\.txt"\)/);
+
+	for (const dependency of ["react", "react-native"]) {
+		const manifestVersion = packageJson.dependencies[dependency];
+		const lockVersion = packageLock.packages[`node_modules/${dependency}`]?.version;
+		assert.equal(lockVersion, manifestVersion, `${dependency} is out of sync with package-lock.json`);
+	}
+
+	const cli = "@react-native-community/cli";
+	assert.equal(
+		packageLock.packages[`node_modules/${cli}`]?.version,
+		packageJson.devDependencies[cli],
+		`${cli} is out of sync with package-lock.json`
+	);
+});
+
 void test("mobile Gradle commands select the platform wrapper and propagate failures", () => {
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "clinic gradle test "));
 	const android = path.join(root, "android");
