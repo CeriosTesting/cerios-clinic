@@ -15,7 +15,7 @@ const permissions = {
 	},
 };
 
-mock.module("react-native", { namedExports: { PermissionsAndroid: permissions, Platform: platform } });
+mock.module("react-native", { exports: { PermissionsAndroid: permissions, Platform: platform } });
 const { ensureLocalNetworkPermission, LocalNetworkPermissionError } = await import("./src/api/localNetwork.ts");
 
 void test("requests local network access only when needed and handles denial", async () => {
