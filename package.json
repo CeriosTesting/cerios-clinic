@@ -24,7 +24,6 @@
 		"infra:up": "docker compose -f infra/docker-compose.yml up -d",
 		"lint": "pnpm --filter \"./packages/*\" build && oxlint --type-aware --type-check",
 		"lint:fix": "pnpm --filter \"./packages/*\" build && oxlint --type-aware --type-check --fix",
-		"mobile:test": "node --test apps/patient-mobile/setup-env.test.mjs apps/patient-mobile/gradle.test.mjs apps/patient-mobile/mobile.test.mjs",
 		"mobile:android:build:clean": "node apps/patient-mobile/gradle.mjs clean",
 		"mobile:android:build:configured": "node apps/patient-mobile/gradle.mjs release",
 		"mobile:android:build:install": "node apps/patient-mobile/gradle.mjs install",
@@ -43,6 +42,7 @@
 		"mobile:ios:run:local": "node apps/patient-mobile/mobile.mjs ios local",
 		"mobile:ios:run:prebuilt": "node apps/patient-mobile/mobile.mjs ios prebuilt",
 		"mobile:ios:setup": "pnpm install && cd apps/patient-mobile && bundle install && cd ios && bundle exec pod install",
+		"mobile:test": "node --experimental-test-module-mocks --test apps/patient-mobile/setup-env.test.mjs apps/patient-mobile/gradle.test.mjs apps/patient-mobile/mobile.test.mjs apps/patient-mobile/local-network.test.mjs",
 		"predev": "node -e \"const k=require('kill-port');Promise.allSettled([k(3001),k(3002),k(3003),k(5173),k(5174),k(5175)]).then(()=>process.exit(0))\"",
 		"typecheck": "pnpm --filter \"./packages/*\" build && pnpm --filter \"./apps/*\" typecheck",
 		"update-all-packages": "pnpm npm-check-updates -u -w --packageManager pnpm --reject class-validator,tailwindcss && pnpm install"

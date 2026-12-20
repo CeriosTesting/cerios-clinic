@@ -132,3 +132,59 @@ process.exit(process.env.FAIL_COMMAND === require("node:path").basename(process.
 		}
 	}
 );
+
+void test(
+	"Android install finds adb in the SDK when it is absent from PATH",
+	{ skip: process.platform === "win32" },
+	() => {
+		const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "clinic adb test ")));
+		const bin = path.join(root, "bin");
+		const sdk = path.join(root, "custom sdk");
+		const defaultSdk = path.join(
+			root,
+			...(process.platform === "darwin" ? ["Library", "Android", "sdk"] : ["Android", "Sdk"])
+		);
+		const apk = path.join(root, "app.apk");
+		const log = path.join(root, "calls");
+		const script = path.join(import.meta.dirname, "mobile.mjs");
+		const mock = `#!/usr/bin/env node
+require("node:fs").appendFileSync(process.env.CALL_LOG, JSON.stringify(process.argv.slice(2)) + "\\n");
+`;
+		try {
+			fs.mkdirSync(bin);
+			fs.symlinkSync(process.execPath, path.join(bin, "node"));
+			fs.writeFileSync(apk, "");
+			for (const dir of [sdk, defaultSdk]) {
+				fs.mkdirSync(path.join(dir, "platform-tools"), { recursive: true });
+				fs.writeFileSync(path.join(dir, "platform-tools", "adb"), mock, { mode: 0o755 });
+			}
+			const run = (env = {}) =>
+				spawnSync(process.execPath, [script, "android", "prebuilt", apk], {
+					encoding: "utf8",
+					env: {
+						...process.env,
+						PATH: bin,
+						HOME: root,
+						ANDROID_HOME: "",
+						ANDROID_SDK_ROOT: "",
+						CALL_LOG: log,
+						...env,
+					},
+				});
+			for (const env of [{ ANDROID_HOME: sdk }, { ANDROID_SDK_ROOT: sdk }, {}]) {
+				const result = run(env);
+				assert.equal(result.status, 0, result.stderr);
+				const calls = fs.readFileSync(log, "utf8").trim().split("\n").map(JSON.parse);
+				assert.deepEqual(calls[0], ["-e", "install", "-r", apk]);
+				assert.equal(calls[1][1], "shell");
+				fs.unlinkSync(log);
+			}
+			fs.unlinkSync(path.join(defaultSdk, "platform-tools", "adb"));
+			const missing = run();
+			assert.equal(missing.status, 1);
+			assert.match(missing.stderr, /Install Android SDK Platform-Tools/);
+		} finally {
+			fs.rmSync(root, { recursive: true, force: true });
+		}
+	}
+);

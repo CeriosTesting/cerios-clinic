@@ -24,7 +24,7 @@ pnpm run mobile:ios:run:prebuilt "./downloads/PatientMobile.app" SIMULATOR_UDID
 pnpm run mobile:ios:run:local SIMULATOR_UDID
 ```
 
-Android commands that install an APK need `adb` on `PATH`. iOS commands require macOS and Xcode; set `DEVELOPER_DIR` to the Xcode developer directory if necessary. Neither `run:local` nor `run:prebuilt` starts the emulator or simulator.
+Android run commands need Android SDK Platform-Tools. They use `adb` on `PATH`, or look under `ANDROID_HOME`, `ANDROID_SDK_ROOT`, and the default SDK location. Other terminal commands such as `adb devices` still require Platform-Tools on `PATH`. iOS commands require macOS and Xcode; set `DEVELOPER_DIR` to the Xcode developer directory if necessary. Neither `run:local` nor `run:prebuilt` starts the emulator or simulator.
 
 The prebuilt commands never build or download an artifact. Unzip the iOS release first and pass the path to `PatientMobile.app`. Standalone builds do not need Metro and are written to:
 
@@ -32,6 +32,8 @@ The prebuilt commands never build or download an artifact. Unzip the iOS release
 - iOS: `apps/patient-mobile/ios/build/mobile-simulator/Build/Products/Release-iphonesimulator/PatientMobile.app`
 
 Simulator build, `run:local`, and dev commands **overwrite** `apps/patient-mobile/.env` with their platform's localhost profile. Configuration is embedded at build time: Android uses `10.0.2.2`, iOS uses `localhost`. Changing `.env` does not change an existing artifact. Other dotenv files or environment variables can override these settings. Back up custom configuration before running these commands; use the LAN instructions below for physical devices. Passing a physical Android device serial to `run:local` does not change the emulator URLs.
+
+On Android 17 and later, allow the Nearby devices permission when using emulator or LAN backend addresses. If previously denied, enable it in the app's Android settings.
 
 ### Environment profiles
 

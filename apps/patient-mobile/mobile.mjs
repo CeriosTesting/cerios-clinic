@@ -1,5 +1,6 @@
 import { spawnSync } from "node:child_process";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 
 const appDir = import.meta.dirname;
@@ -20,11 +21,30 @@ function fail(message) {
 	process.exit(1);
 }
 
-function run(command, commandArgs, cwd = root) {
-	const result = spawnSync(command, commandArgs, { cwd, stdio: "inherit" });
-	if (result.error) fail(`Failed to start ${command}: ${result.error.message}`);
-	if (result.signal) fail(`${command} terminated by signal ${result.signal}`);
-	if (result.status !== 0) process.exit(result.status ?? 1);
+function run(command, commandArgs, cwd = root, alternatives = []) {
+	for (const executable of [command, ...alternatives]) {
+		const result = spawnSync(executable, commandArgs, { cwd, stdio: "inherit" });
+		if (result.error?.code === "ENOENT" && alternatives.length > 0) continue;
+		if (result.error) fail(`Failed to start ${executable}: ${result.error.message}`);
+		if (result.signal) fail(`${executable} terminated by signal ${result.signal}`);
+		if (result.status !== 0) process.exit(result.status ?? 1);
+		return;
+	}
+	fail("Android adb not found. Install Android SDK Platform-Tools and add it to PATH or set ANDROID_HOME.");
+}
+
+function runAdb(args) {
+	const defaultSdk =
+		process.platform === "win32"
+			? path.join(process.env.LOCALAPPDATA ?? path.join(os.homedir(), "AppData", "Local"), "Android", "Sdk")
+			: process.platform === "darwin"
+				? path.join(os.homedir(), "Library", "Android", "sdk")
+				: path.join(os.homedir(), "Android", "Sdk");
+	const executable = process.platform === "win32" ? "adb.exe" : "adb";
+	const alternatives = [process.env.ANDROID_HOME, process.env.ANDROID_SDK_ROOT, defaultSdk]
+		.filter(Boolean)
+		.map(sdk => path.join(sdk, "platform-tools", executable));
+	run("adb", args, root, alternatives);
 }
 
 function build() {
@@ -63,17 +83,8 @@ function install(artifact, device) {
 			fail(`Expected an Android APK file: ${resolved}`);
 		}
 		const target = device ? ["-s", device] : ["-e"];
-		run("adb", [...target, "install", "-r", resolved]);
-		run("adb", [
-			...target,
-			"shell",
-			"monkey",
-			"-p",
-			"com.cerios.patient",
-			"-c",
-			"android.intent.category.LAUNCHER",
-			"1",
-		]);
+		runAdb([...target, "install", "-r", resolved]);
+		runAdb([...target, "shell", "monkey", "-p", "com.cerios.patient", "-c", "android.intent.category.LAUNCHER", "1"]);
 	} else {
 		if (!fs.statSync(resolved).isDirectory() || path.extname(resolved).toLowerCase() !== ".app") {
 			fail(`Expected an iOS simulator .app directory: ${resolved}`);
