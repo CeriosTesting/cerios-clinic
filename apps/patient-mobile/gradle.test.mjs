@@ -5,6 +5,30 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
+void test("api-common peer dependencies stay aligned with the shared NestJS catalog", () => {
+	const root = path.resolve(import.meta.dirname, "../..");
+	const workspace = fs.readFileSync(path.join(root, "pnpm-workspace.yaml"), "utf8");
+	const apiCommon = JSON.parse(fs.readFileSync(path.join(root, "packages/api-common/package.json"), "utf8"));
+
+	for (const dependency of [
+		"@nestjs/common",
+		"@nestjs/core",
+		"@nestjs/passport",
+		"@nestjs/platform-express",
+		"@nestjs/swagger",
+	]) {
+		const catalogMatch = workspace.match(
+			new RegExp(`^  ["']?${dependency.replace("/", "\\/")}["']?: \\^(\\d+)\\.`, "m")
+		);
+		assert.ok(catalogMatch, `${dependency} is missing from the pnpm catalog`);
+		assert.equal(
+			apiCommon.peerDependencies[dependency],
+			`^${catalogMatch[1]}.0.0`,
+			`${dependency} peer dependency is out of sync with the pnpm catalog`
+		);
+	}
+});
+
 void test("mobile Android configuration remains compatible with the React Native release", () => {
 	const mobileDir = import.meta.dirname;
 	const gradleProperties = fs.readFileSync(path.join(mobileDir, "android/gradle.properties"), "utf8");

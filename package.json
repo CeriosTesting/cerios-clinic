@@ -33,6 +33,7 @@
 		"mobile:android:run:local": "node apps/patient-mobile/mobile.mjs android local",
 		"mobile:android:run:prebuilt": "node apps/patient-mobile/mobile.mjs android prebuilt",
 		"mobile:android:setup": "pnpm install && node apps/patient-mobile/setup-android.mjs && npm --prefix apps/patient-mobile install",
+		"mobile:check": "node apps/patient-mobile/check.mjs",
 		"mobile:env:emulator": "node apps/patient-mobile/setup-env.mjs emulator",
 		"mobile:env:ios-simulator": "node apps/patient-mobile/setup-env.mjs ios-simulator",
 		"mobile:env:lan": "node apps/patient-mobile/setup-env.mjs lan",
@@ -42,7 +43,7 @@
 		"mobile:ios:run:local": "node apps/patient-mobile/mobile.mjs ios local",
 		"mobile:ios:run:prebuilt": "node apps/patient-mobile/mobile.mjs ios prebuilt",
 		"mobile:ios:setup": "pnpm install && cd apps/patient-mobile && bundle install && cd ios && bundle exec pod install",
-		"mobile:test": "node --experimental-test-module-mocks --test apps/patient-mobile/setup-env.test.mjs apps/patient-mobile/gradle.test.mjs apps/patient-mobile/mobile.test.mjs apps/patient-mobile/local-network.test.mjs",
+		"mobile:test": "node --experimental-test-module-mocks --test apps/patient-mobile/setup-env.test.mjs apps/patient-mobile/gradle.test.mjs apps/patient-mobile/mobile.test.mjs apps/patient-mobile/local-network.test.mjs apps/patient-mobile/check.test.mjs",
 		"predev": "node -e \"const k=require('kill-port');Promise.allSettled([k(3001),k(3002),k(3003),k(5173),k(5174),k(5175)]).then(()=>process.exit(0))\"",
 		"typecheck": "pnpm --filter \"./packages/*\" build && pnpm --filter \"./apps/*\" typecheck",
 		"update-all-packages": "pnpm npm-check-updates -u -w --packageManager pnpm --reject class-validator,tailwindcss && pnpm install"

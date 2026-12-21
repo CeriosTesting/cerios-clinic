@@ -6,6 +6,10 @@ The patient mobile app is a React Native app for Android and iOS. **The backend 
 
 Run these commands from the monorepo root with Node.js 24 and the pnpm version pinned in `package.json`. Android calls its simulator an emulator; the commands use `simulator` for both platforms. Install the platform prerequisites below and run the appropriate setup command before building.
 
+Run `pnpm mobile:check` to report the shared, Android, and iOS tooling and dependency status. Use `pnpm mobile:check android` or `pnpm mobile:check ios` to check one platform; `node apps/patient-mobile/check.mjs` also works before pnpm is installed. The report groups checks by platform and uses colors in interactive terminals (set `NO_COLOR` to disable them). Required failures exit with status 1; optional device and publishing checks are warnings. On non-macOS hosts, iOS is a warning in the combined report but a failure when explicitly selected. The check does not install or configure dependencies, validate GitHub authentication, or guarantee a successful build.
+
+The iOS check uses the active Xcode selection, just like the build commands. If `DEVELOPER_DIR` is not set, run `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm mobile:check` and use the same prefix for other iOS commands, unless you set it in your environment. Adjust the path if Xcode is installed elsewhere.
+
 | Purpose                                           | Android                                       | iOS                                       |
 | ------------------------------------------------- | --------------------------------------------- | ----------------------------------------- |
 | Install dependencies and configure native tooling | `pnpm mobile:android:setup`                   | `pnpm mobile:ios:setup`                   |
