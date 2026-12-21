@@ -296,7 +296,7 @@ clinic-monorepo/
 
 ## Patient Mobile App (Android and iOS)
 
-For building, running, and publishing the React Native mobile app, see **[MOBILE.md](MOBILE.md)**.
+For the shared mobile commands and environment setup, see **[MOBILE.md](MOBILE.md)**. Platform guides are available for [Android](MOBILE-ANDROID.md) and [iOS](MOBILE-IOS.md).
 
 ---
 
