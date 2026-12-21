@@ -4,9 +4,9 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"build": "dotenv -e ../../.env -- tsc && dotenv -e ../../.env -- vite build",
-		"dev": "dotenv -e ../../.env -- vite",
-		"preview": "dotenv -e ../../.env -- vite preview",
+		"build": "dotenv run -f ../../.env -- tsc && dotenv run -f ../../.env -- vite build",
+		"dev": "dotenv run -f ../../.env -- vite",
+		"preview": "dotenv run -f ../../.env -- vite preview",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {

@@ -36,8 +36,10 @@ COPY apps/api-patient/   apps/api-patient/
 COPY apps/api-doctor/    apps/api-doctor/
 COPY apps/api-assistant/ apps/api-assistant/
 
-# Generate Prisma client
-RUN pnpm --filter @clinic/database generate
+# dotenv-cli loads ../../.env even though generation does not need application env.
+# Actual env vars are injected by Docker Compose at runtime.
+RUN touch /app/.env \
+ && pnpm --filter @clinic/database generate
 
 # Build the database package (needed by seed script's ts-node)
 RUN pnpm --filter @clinic/shared-types build \
@@ -45,10 +47,6 @@ RUN pnpm --filter @clinic/shared-types build \
 
 # ── Stage 4: run migrations + seed ────────────────────────
 FROM build AS runtime
-
-# dotenv-cli in package scripts loads ../../.env — create an empty file
-# so it doesn't fail. Actual env vars are injected by Docker Compose.
-RUN touch /app/.env
 
 # migrate deploy applies only unapplied migrations (idempotent).
 # seed script checks for existing Keycloak users before creating (idempotent).
