@@ -183,8 +183,8 @@ jobs:
             echo "Built iOS version $actual_version ($actual_build_number) does not match $APP_VERSION ($BUILD_NUMBER)." >&2
             exit 1
           fi
-          lipo -verify_arch arm64 "$app/PatientMobile"
-          lipo -verify_arch x86_64 "$app/PatientMobile"
+          lipo "$app/PatientMobile" -verify_arch arm64
+          lipo "$app/PatientMobile" -verify_arch x86_64
           codesign --verify --deep --strict "$app"
           ditto -c -k --sequesterRsrc --keepParent "$app" "cerios-patient-ios-simulator-$VERSION.zip"
 

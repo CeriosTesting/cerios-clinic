@@ -5,6 +5,52 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
+void test("simulator packaging requires both architectures", t => {
+	if (process.platform !== "darwin") {
+		t.skip("Requires macOS lipo and clang");
+		return;
+	}
+	const root = fs.mkdtempSync(path.join(os.tmpdir(), "clinic-ios-arch-test-"));
+	try {
+		const workflow = fs.readFileSync(
+			path.join(import.meta.dirname, "../../.github/workflows/mobile-release.yml"),
+			"utf8"
+		);
+		const checks = workflow.match(/^          lipo .+$/gm);
+		assert.equal(checks?.length, 2, "Expected two simulator architecture checks");
+
+		const arm = path.join(root, "arm64.o");
+		const intel = path.join(root, "x86_64.o");
+		for (const [target, output] of [
+			["arm64-apple-macos11", arm],
+			["x86_64-apple-macos11", intel],
+		]) {
+			const result = spawnSync("xcrun", ["clang", "-target", target, "-x", "c", "-c", "-o", output, "-"], {
+				input: "int test;\n",
+				encoding: "utf8",
+			});
+			assert.equal(result.status, 0, result.stderr);
+		}
+		const binary = path.join(root, "PatientMobile");
+		const universal = spawnSync("lipo", ["-create", arm, intel, "-output", binary], { encoding: "utf8" });
+		assert.equal(universal.status, 0, universal.stderr);
+
+		const verify = () =>
+			spawnSync("bash", ["-e", "-o", "pipefail", "-c", checks.join("\n")], {
+				env: { ...process.env, app: root },
+				encoding: "utf8",
+			});
+		const valid = verify();
+		assert.equal(valid.status, 0, valid.stderr);
+		for (const singleArch of [arm, intel]) {
+			fs.copyFileSync(singleArch, binary);
+			assert.notEqual(verify().status, 0, `Expected failure for ${path.basename(singleArch)}`);
+		}
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+});
+
 void test("mobile release validates and publishes the selected commit's version tag", t => {
 	if (process.platform === "win32") {
 		t.skip("Requires Bash");
