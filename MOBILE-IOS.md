@@ -112,12 +112,12 @@ Keep code signing enabled so the app can use Keychain to store login tokens. The
 First ensure the workflow exists on the default branch:
 
 ```bash
-pnpm run mobile:ios:publish v1.0.0 main
+pnpm run mobile:publish v0.2.6
 ```
 
-You can also trigger **Actions → Build iOS Simulator App → Run workflow**, select the source branch or tag, and enter a release version.
+This starts the shared Android and iOS simulator release. Select the release tag (for example, `v0.2.6`) as the workflow ref; the version is read from the root `package.json`, and the tag must match it.
 
-The workflow creates or updates the release and attaches the simulator ZIP. An existing tag must point to the selected commit. The simulator `.app` cannot be installed on a physical iPhone.
+The workflow creates the release and attaches the Android APK and iOS simulator ZIP. The simulator `.app` cannot be installed on a physical iPhone.
 
 ## Troubleshooting
 

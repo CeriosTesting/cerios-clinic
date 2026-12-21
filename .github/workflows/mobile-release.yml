@@ -1,0 +1,227 @@
+name: Release Patient Mobile Apps
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-version:
+    name: Validate release tag
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+      app_version: ${{ steps.version.outputs.app_version }}
+      build_number: ${{ steps.version.outputs.build_number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Validate tag and set versions
+        id: version
+        shell: bash
+        run: |
+          VERSION="$GITHUB_REF_NAME"
+          PACKAGE_VERSION=$(node -p "require('./package.json').version")
+          if [[ "$GITHUB_REF" != refs/tags/* ]] || [[ ! "$PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! git check-ref-format "refs/tags/$VERSION"; then
+            echo "Run this workflow from a release tag such as v1.2.3." >&2
+            exit 1
+          fi
+          if [[ "$VERSION" != "v$PACKAGE_VERSION" ]]; then
+            echo "Tag $VERSION must match the root package version v$PACKAGE_VERSION." >&2
+            exit 1
+          fi
+
+          tag_commit=$(git rev-parse "refs/tags/$VERSION^{commit}")
+          if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+            echo "Tag $VERSION points to a different commit; run this workflow from that tag." >&2
+            exit 1
+          fi
+
+          echo "version=$VERSION" >> "$GITHUB_OUTPUT"
+          echo "app_version=$PACKAGE_VERSION" >> "$GITHUB_OUTPUT"
+          echo "build_number=$GITHUB_RUN_NUMBER" >> "$GITHUB_OUTPUT"
+
+  build-android:
+    name: Build Android APK
+    needs: validate-version
+    runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ needs.validate-version.outputs.version }}
+      APP_VERSION: ${{ needs.validate-version.outputs.app_version }}
+      BUILD_NUMBER: ${{ needs.validate-version.outputs.build_number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup JDK 21
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+        with:
+          packages: platform-tools
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
+
+      - name: Generate mobile .env
+        run: node apps/patient-mobile/setup-env.mjs emulator
+
+      - name: Install local node_modules for React Native Gradle plugin
+        run: npm --prefix apps/patient-mobile ci
+
+      - name: Build release APK
+        working-directory: apps/patient-mobile/android
+        run: |
+          chmod +x ./gradlew
+          ./gradlew assembleRelease --no-daemon \
+            "-PappVersionName=$APP_VERSION" \
+            "-PappVersionCode=$BUILD_NUMBER"
+          apk=app/build/outputs/apk/release/app-release.apk
+          actual_version=$(apkanalyzer manifest version-name "$apk")
+          actual_build_number=$(apkanalyzer manifest version-code "$apk")
+          if [[ "$actual_version" != "$APP_VERSION" || "$actual_build_number" != "$BUILD_NUMBER" ]]; then
+            echo "Built Android version $actual_version ($actual_build_number) does not match $APP_VERSION ($BUILD_NUMBER)." >&2
+            exit 1
+          fi
+
+      - name: Name APK
+        run: cp apps/patient-mobile/android/app/build/outputs/apk/release/app-release.apk "cerios-patient-mobile-$VERSION.apk"
+
+      - name: Upload APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: android-release
+          path: cerios-patient-mobile-${{ needs.validate-version.outputs.version }}.apk
+          if-no-files-found: error
+
+  build-ios-simulator:
+    name: Build iOS Simulator app
+    needs: validate-version
+    runs-on: macos-15
+    env:
+      VERSION: ${{ needs.validate-version.outputs.version }}
+      APP_VERSION: ${{ needs.validate-version.outputs.app_version }}
+      BUILD_NUMBER: ${{ needs.validate-version.outputs.build_number }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v5
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version-file: ".nvmrc"
+          cache: pnpm
+
+      - name: Setup Ruby
+        uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: "3.3"
+          bundler: "2.5.23"
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+        env:
+          DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
+
+      - name: Generate simulator environment
+        run: pnpm run mobile:env:ios-simulator
+
+      - name: Install CocoaPods dependencies
+        working-directory: apps/patient-mobile
+        run: |
+          bundle _2.5.23_ install
+          cd ios
+          bundle _2.5.23_ exec pod install --deployment
+
+      - name: Build standalone simulator app
+        working-directory: apps/patient-mobile
+        run: |
+          xcodebuild \
+            -quiet \
+            -workspace ios/PatientMobile.xcworkspace \
+            -scheme PatientMobile \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            -derivedDataPath "$RUNNER_TEMP/ios-build" \
+            'ARCHS=arm64 x86_64' ONLY_ACTIVE_ARCH=NO \
+            "MARKETING_VERSION=$APP_VERSION" \
+            "CURRENT_PROJECT_VERSION=$BUILD_NUMBER" \
+            build
+
+      - name: Package simulator app
+        run: |
+          app="$RUNNER_TEMP/ios-build/Build/Products/Release-iphonesimulator/PatientMobile.app"
+          test -f "$app/main.jsbundle"
+          actual_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
+          actual_build_number=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
+          if [[ "$actual_version" != "$APP_VERSION" || "$actual_build_number" != "$BUILD_NUMBER" ]]; then
+            echo "Built iOS version $actual_version ($actual_build_number) does not match $APP_VERSION ($BUILD_NUMBER)." >&2
+            exit 1
+          fi
+          lipo -verify_arch arm64 "$app/PatientMobile"
+          lipo -verify_arch x86_64 "$app/PatientMobile"
+          codesign --verify --deep --strict "$app"
+          ditto -c -k --sequesterRsrc --keepParent "$app" "cerios-patient-ios-simulator-$VERSION.zip"
+
+      - name: Upload iOS artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-simulator-release
+          path: cerios-patient-ios-simulator-${{ needs.validate-version.outputs.version }}.zip
+          if-no-files-found: error
+
+  publish-release:
+    name: Publish GitHub Release
+    needs:
+      - validate-version
+      - build-android
+      - build-ios-simulator
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download platform builds
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ needs.validate-version.outputs.version }}
+          target_commitish: ${{ github.sha }}
+          name: Cerios Patient Mobile ${{ needs.validate-version.outputs.version }}
+          body: |
+            ## Cerios Patient Mobile ${{ needs.validate-version.outputs.version }}
+
+            ### Downloads
+            - Android APK: install on an Android device.
+            - iOS Simulator app: for use in the iOS Simulator.
+
+            See [MOBILE-ANDROID.md](https://github.com/${{ github.repository }}/blob/main/MOBILE-ANDROID.md) for Android setup instructions.
+          files: release-assets/*
+          fail_on_unmatched_files: true

@@ -76,6 +76,8 @@ def enableProguardInReleaseBuilds = true
  * this variant is about 6MiB larger per architecture than default.
  */
 def jscFlavor = 'io.github.react-native-community:jsc-android:2026004.+'
+def appVersionName = project.findProperty("appVersionName") ?: "1.0"
+def appVersionCode = project.findProperty("appVersionCode") ?: "1"
 
 android {
     ndkVersion rootProject.ext.ndkVersion
@@ -87,8 +89,8 @@ android {
         applicationId "com.cerios.patient"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "1.0"
+        versionCode appVersionCode.toInteger()
+        versionName appVersionName
     }
     signingConfigs {
         debug {

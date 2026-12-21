@@ -6,7 +6,7 @@ import path from "node:path";
 import test from "node:test";
 
 void test(
-	"mobile commands build, install prebuilt artifacts, and publish with explicit targets",
+	"mobile commands build, install prebuilt artifacts, and publish from a release tag",
 	{ skip: process.platform === "win32" },
 	() => {
 		const root = fs.realpathSync(fs.mkdtempSync(path.join(os.tmpdir(), "clinic mobile test ")));
@@ -22,6 +22,7 @@ process.exit(process.env.FAIL_COMMAND === require("node:path").basename(process.
 		try {
 			fs.mkdirSync(app, { recursive: true });
 			fs.mkdirSync(bin);
+			fs.writeFileSync(path.join(root, "package.json"), JSON.stringify({ version: "1.2.3" }));
 			fs.copyFileSync(path.join(import.meta.dirname, "mobile.mjs"), script);
 			for (const file of ["setup-env.mjs", "gradle.mjs"]) {
 				fs.writeFileSync(
@@ -103,18 +104,15 @@ process.exit(process.env.FAIL_COMMAND === require("node:path").basename(process.
 				["xcrun", "simctl", "install", "simulator-id", builtIosApp],
 				["xcrun", "simctl", "launch", "simulator-id", "com.cerios.patient"],
 			]);
-			assert.equal(run("ios", "publish", "v1.2.3", "main").status, 0);
-			assert.deepEqual(calls(), [
-				["gh", "workflow", "run", "ios-simulator-release.yml", "--ref", "main", "-f", "version=v1.2.3"],
-			]);
-			assert.equal(run("android", "publish", "v1.2.3", "v1.2.3").status, 0);
-			assert.deepEqual(calls(), [
-				["gh", "workflow", "run", "mobile-release.yml", "--ref", "v1.2.3", "-f", "version=v1.2.3"],
-			]);
+			assert.equal(run("publish", "v1.2.3").status, 0);
+			assert.deepEqual(calls(), [["gh", "workflow", "run", "mobile-release.yml", "--ref", "v1.2.3"]]);
+			const versionMismatch = run("publish", "v1.2.4");
+			assert.notEqual(versionMismatch.status, 0);
+			assert.match(versionMismatch.stderr, /must match the root package version v1\.2\.3/);
 			assert.notEqual(run("android", "prebuilt", iosApp).status, 0);
 			assert.notEqual(run("ios", "prebuilt", apk).status, 0);
-			assert.notEqual(run("android", "publish", "v1..2", "main").status, 0);
-			assert.notEqual(run("android", "publish", "v1").status, 0);
+			assert.notEqual(run("publish", "v1..2").status, 0);
+			assert.notEqual(run("android", "publish", "v1.2.3").status, 0);
 			assert.equal(fs.existsSync(log), false);
 			const failure = spawnSync(process.execPath, [script, "ios", "prebuilt", iosApp], {
 				env: {
