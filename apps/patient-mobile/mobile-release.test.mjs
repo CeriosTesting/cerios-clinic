@@ -13,15 +13,18 @@ void test("mobile release validates and publishes the selected commit's version 
 		path.join(import.meta.dirname, "../../.github/workflows/mobile-release.yml"),
 		"utf8"
 	);
-	const script = name => {
-		const match = workflow.match(
-			new RegExp(`^      - name: ${name}\\n[\\s\\S]*?^        run: \\|\\n((?:          .*\\n|\\n)+)`, "m")
-		);
+	const script = (name, content = workflow) => {
+		const match = content
+			.replace(/\r\n/g, "\n")
+			.match(new RegExp(`^      - name: ${name}\\n[\\s\\S]*?^        run: \\|\\n((?:          .*\\n|\\n)+)`, "m"));
 		assert.ok(match, `Missing workflow step: ${name}`);
 		return match[1].replace(/^ {10}/gm, "");
 	};
 	const validate = script("Validate version and set versions");
 	const publishTag = script("Ensure release tag");
+	const crlfWorkflow = workflow.replace(/\r?\n/g, "\r\n");
+	assert.equal(script("Validate version and set versions", crlfWorkflow), validate);
+	assert.equal(script("Ensure release tag", crlfWorkflow), publishTag);
 	const run = (command, args, options = {}) => spawnSync(command, args, { cwd: repo, encoding: "utf8", ...options });
 	const git = (...args) => {
 		const result = run("git", args);
