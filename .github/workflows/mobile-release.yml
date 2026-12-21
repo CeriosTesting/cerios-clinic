@@ -8,7 +8,7 @@ permissions:
 
 jobs:
   validate-version:
-    name: Validate release tag
+    name: Validate release version
     runs-on: ubuntu-latest
     outputs:
       version: ${{ steps.version.outputs.version }}
@@ -20,25 +20,27 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Validate tag and set versions
+      - name: Validate version and set versions
         id: version
         shell: bash
         run: |
-          VERSION="$GITHUB_REF_NAME"
           PACKAGE_VERSION=$(node -p "require('./package.json').version")
-          if [[ "$GITHUB_REF" != refs/tags/* ]] || [[ ! "$PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || ! git check-ref-format "refs/tags/$VERSION"; then
-            echo "Run this workflow from a release tag such as v1.2.3." >&2
+          if [[ ! "$PACKAGE_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "Root package.json must contain a numeric semver version." >&2
             exit 1
           fi
-          if [[ "$VERSION" != "v$PACKAGE_VERSION" ]]; then
-            echo "Tag $VERSION must match the root package version v$PACKAGE_VERSION." >&2
+          VERSION="v$PACKAGE_VERSION"
+          if [[ "$GITHUB_REF" == refs/tags/* && "$GITHUB_REF" != "refs/tags/$VERSION" ]]; then
+            echo "Tag $GITHUB_REF_NAME must match the root package version $VERSION." >&2
             exit 1
           fi
 
-          tag_commit=$(git rev-parse "refs/tags/$VERSION^{commit}")
-          if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
-            echo "Tag $VERSION points to a different commit; run this workflow from that tag." >&2
-            exit 1
+          if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+            tag_commit=$(git rev-parse "refs/tags/$VERSION^{commit}")
+            if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "Tag $VERSION points to a different commit; update the package version or run from that tag." >&2
+              exit 1
+            fi
           fi
 
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"
@@ -203,11 +205,32 @@ jobs:
     permissions:
       contents: write
     steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
       - name: Download platform builds
         uses: actions/download-artifact@v4
         with:
           path: release-assets
           merge-multiple: true
+
+      - name: Ensure release tag
+        shell: bash
+        env:
+          VERSION: ${{ needs.validate-version.outputs.version }}
+        run: |
+          if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+            tag_commit=$(git rev-parse "refs/tags/$VERSION^{commit}")
+            if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "Tag $VERSION points to a different commit; refusing to publish." >&2
+              exit 1
+            fi
+          else
+            git tag "$VERSION" "$GITHUB_SHA"
+            git push origin "refs/tags/$VERSION:refs/tags/$VERSION"
+          fi
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
