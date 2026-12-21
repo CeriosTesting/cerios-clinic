@@ -22,7 +22,7 @@ export default function App(): React.JSX.Element {
 			<QueryClientProvider client={queryClient}>
 				<SafeAreaProvider>
 					<AuthProvider>
-						<StatusBar barStyle="dark-content" backgroundColor="#F9FAFB" />
+						<StatusBar barStyle="dark-content" />
 						<AppNavigator />
 					</AuthProvider>
 				</SafeAreaProvider>

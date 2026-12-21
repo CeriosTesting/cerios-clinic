@@ -7,21 +7,28 @@ export default defineConfig({
 		port: 5174,
 	},
 	build: {
-		rollupOptions: {
+		rolldownOptions: {
 			output: {
-				manualChunks: id => {
-					if (id.includes("node_modules/keycloak-js/")) {
-						return "vendor-keycloak";
-					}
-					if (
-						id.includes("node_modules/react/") ||
-						id.includes("node_modules/react-dom/") ||
-						id.includes("node_modules/react-router/") ||
-						id.includes("node_modules/react-router-dom/")
-					) {
-						return "vendor-react";
-					}
-					return undefined;
+				codeSplitting: {
+					groups: [
+						{
+							debugName: "vendors",
+							name: (id): string | undefined => {
+								if (id.includes("node_modules/keycloak-js/")) {
+									return "vendor-keycloak";
+								}
+								if (
+									id.includes("node_modules/react/") ||
+									id.includes("node_modules/react-dom/") ||
+									id.includes("node_modules/react-router/") ||
+									id.includes("node_modules/react-router-dom/")
+								) {
+									return "vendor-react";
+								}
+								return undefined;
+							},
+						},
+					],
 				},
 			},
 		},

@@ -39,10 +39,6 @@ COPY packages/ packages/
 ARG APP_NAME
 COPY apps/${APP_NAME}/ apps/${APP_NAME}/
 
-# Generate Prisma client (skipped during install because schema wasn't present).
-# Create empty .env so dotenv-cli in the generate script doesn't fail.
-RUN touch .env && pnpm --filter @clinic/database generate
-
 # Build workspace packages in dependency order, then the target API
 RUN pnpm --filter @clinic/shared-types build \
  && pnpm --filter @clinic/database build \
@@ -67,20 +63,15 @@ COPY --from=build /app/packages/shared-types/dist  packages/shared-types/dist
 COPY --from=build /app/packages/shared-types/package.json packages/shared-types/
 COPY --from=build /app/packages/database/dist      packages/database/dist
 COPY --from=build /app/packages/database/package.json packages/database/
+COPY --from=build /app/packages/database/node_modules packages/database/node_modules
 COPY --from=build /app/packages/api-common/dist    packages/api-common/dist
 COPY --from=build /app/packages/api-common/package.json packages/api-common/
+COPY --from=build /app/packages/api-common/node_modules packages/api-common/node_modules
 
 ARG APP_NAME
 COPY --from=build /app/apps/${APP_NAME}/dist       apps/${APP_NAME}/dist
 COPY --from=build /app/apps/${APP_NAME}/package.json apps/${APP_NAME}/
-
-# Prisma generated client (lives inside node_modules/.prisma)
-COPY --from=build /app/node_modules/.prisma ./node_modules/.prisma
-COPY --from=build /app/node_modules/@prisma ./node_modules/@prisma
-
-# pnpm workspace symlinks in node_modules — re-create them so require()
-# can resolve @clinic/* packages from the API's dist folder
-COPY --from=build /app/node_modules/@clinic ./node_modules/@clinic
+COPY --from=build /app/apps/${APP_NAME}/node_modules apps/${APP_NAME}/node_modules
 
 ENV NODE_ENV=production
 ENV APP_NAME=${APP_NAME}

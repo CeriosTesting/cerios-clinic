@@ -24,6 +24,7 @@ react {
     // debuggableVariants = ["liteDebug", "liteDebugOptimized", "prodDebug", "prodDebugOptimized"]
 
     /* Bundling */
+    extraPackagerArgs = ["--reset-cache"]
     //   A list containing the node command and its flags. Default is just 'node'.
     // nodeExecutableAndArgs = ["node"]
     //
@@ -52,6 +53,10 @@ react {
 
     /* Autolinking */
     autolinkLibrariesWithApp()
+}
+
+tasks.withType(com.facebook.react.tasks.BundleHermesCTask).configureEach {
+    inputs.files(fileTree("../..") { include ".env", ".env.*" })
 }
 
 /**
@@ -112,7 +117,7 @@ android {
             // so local release testing/install works without Metro.
             signingConfig project.hasProperty('STORE_FILE') ? signingConfigs.release : signingConfigs.debug
             minifyEnabled enableProguardInReleaseBuilds
-            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+            proguardFiles getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro"
         }
     }
 }

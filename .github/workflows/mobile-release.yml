@@ -15,10 +15,29 @@ jobs:
   build-apk:
     name: Build Android APK
     runs-on: ubuntu-latest
+    env:
+      VERSION: ${{ inputs.version }}
 
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
+
+      - name: Validate release tag
+        shell: bash
+        run: |
+          if [[ ! "$VERSION" =~ ^[a-zA-Z0-9][a-zA-Z0-9._-]*$ ]] || ! git check-ref-format "refs/tags/$VERSION"; then
+            echo "Invalid release version: $VERSION" >&2
+            exit 1
+          fi
+          if git show-ref --verify --quiet "refs/tags/$VERSION"; then
+            tag_commit=$(git rev-parse "refs/tags/$VERSION^{commit}")
+            if [[ "$tag_commit" != "$GITHUB_SHA" ]]; then
+              echo "Tag $VERSION points to a different commit; run this workflow from that tag." >&2
+              exit 1
+            fi
+          fi
 
       - name: Setup JDK 21
         uses: actions/setup-java@v4
@@ -31,8 +50,6 @@ jobs:
 
       - name: Setup pnpm
         uses: pnpm/action-setup@v5
-        with:
-          version: 9.15.9
 
       - name: Setup Node.js
         uses: actions/setup-node@v6
@@ -49,7 +66,7 @@ jobs:
         run: node apps/patient-mobile/setup-env.mjs emulator
 
       - name: Install local node_modules for React Native Gradle plugin
-        run: npm --prefix apps/patient-mobile install
+        run: npm --prefix apps/patient-mobile ci
 
       - name: Build release APK
         working-directory: apps/patient-mobile/android
@@ -65,12 +82,13 @@ jobs:
           if-no-files-found: error
 
       - name: Rename APK
-        run: cp apps/patient-mobile/android/app/build/outputs/apk/release/app-release.apk cerios-patient-mobile-${{ inputs.version }}.apk
+        run: cp apps/patient-mobile/android/app/build/outputs/apk/release/app-release.apk "cerios-patient-mobile-$VERSION.apk"
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ inputs.version }}
+          target_commitish: ${{ github.sha }}
           name: Cerios Patient Mobile ${{ inputs.version }}
           body: |
             ## Cerios Patient Mobile ${{ inputs.version }}
@@ -79,5 +97,6 @@ jobs:
             Download the APK below and install it on your Android device.
 
             ### Setup
-            See [MOBILE.md](https://github.com/${{ github.repository }}/blob/main/MOBILE.md) for instructions.
+            See [MOBILE-ANDROID.md](https://github.com/${{ github.repository }}/blob/main/MOBILE-ANDROID.md) for instructions.
           files: cerios-patient-mobile-${{ inputs.version }}.apk
+          fail_on_unmatched_files: true

@@ -4,6 +4,8 @@ import EncryptedStorage from "react-native-encrypted-storage";
 
 import { refreshTokens } from "../auth/keycloak";
 
+import { ensureLocalNetworkPermission } from "./localNetwork";
+
 const STORAGE_KEY = "cerios_auth_tokens";
 
 interface StoredTokens {
@@ -31,6 +33,7 @@ const api: AxiosInstance = axios.create({
 });
 
 api.interceptors.request.use(async (config: InternalAxiosRequestConfig) => {
+	await ensureLocalNetworkPermission(config.baseURL ?? API_URL);
 	// Device timezone, used by the API for times in emails (same header as CLIENT_TIMEZONE_HEADER in shared-types).
 	config.headers["X-Client-Timezone"] = Intl.DateTimeFormat().resolvedOptions().timeZone;
 	if (cachedAccessToken) {

@@ -1,11 +1,11 @@
 buildscript {
     ext {
-        buildToolsVersion = "36.0.0"
+        buildToolsVersion = "37.0.0"
         minSdkVersion = 24
-        compileSdkVersion = 36
-        targetSdkVersion = 36
-        ndkVersion = "27.1.12297006"
-        kotlinVersion = "2.1.20"
+        compileSdkVersion = 37
+        targetSdkVersion = 37
+        ndkVersion = "28.2.13676358"
+        kotlinVersion = "2.3.21"
     }
     repositories {
         google()
@@ -19,3 +19,14 @@ buildscript {
 }
 
 apply plugin: "com.facebook.react.rootproject"
+
+subprojects {
+    if (name == "react-native-image-picker") {
+        pluginManager.withPlugin("com.android.library") {
+            // The library hardcodes API 35, but React Native's fbjni requires API 36+.
+            extensions.getByName("androidComponents").finalizeDsl { android ->
+                android.compileSdk = rootProject.ext.compileSdkVersion
+            }
+        }
+    }
+}

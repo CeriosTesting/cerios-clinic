@@ -1,6 +1,8 @@
 import { KEYCLOAK_URL, KEYCLOAK_REALM, KEYCLOAK_CLIENT_ID } from "@env";
 import EncryptedStorage from "react-native-encrypted-storage";
 
+import { ensureLocalNetworkPermission, LocalNetworkPermissionError } from "../api/localNetwork";
+
 const STORAGE_KEY = "cerios_auth_tokens";
 
 const realmBaseUrl = `${KEYCLOAK_URL}/realms/${KEYCLOAK_REALM}`;
@@ -48,24 +50,32 @@ function encodeForm(params: Record<string, string>): string {
 }
 
 async function postForm<T>(url: string, params: Record<string, string>): Promise<T> {
-	const response = await fetch(url, {
-		method: "POST",
-		headers: {
-			"Content-Type": "application/x-www-form-urlencoded",
-			Accept: "application/json",
-		},
-		body: encodeForm(params),
-	});
-	const text = await response.text();
-	const data = text ? (JSON.parse(text) as T & KeycloakErrorResponse) : ({} as T & KeycloakErrorResponse);
-	if (!response.ok) {
-		const err = data as KeycloakErrorResponse;
-		throw new AuthError(
-			err.error ?? `http_${response.status}`,
-			err.error_description ?? `Request failed (${response.status})`
-		);
+	await ensureLocalNetworkPermission(url);
+	const controller = new AbortController();
+	const timeout = setTimeout(() => controller.abort(), 15_000);
+	try {
+		const response = await fetch(url, {
+			method: "POST",
+			headers: {
+				"Content-Type": "application/x-www-form-urlencoded",
+				Accept: "application/json",
+			},
+			body: encodeForm(params),
+			signal: controller.signal,
+		});
+		const text = await response.text();
+		const data = text ? (JSON.parse(text) as T & KeycloakErrorResponse) : ({} as T & KeycloakErrorResponse);
+		if (!response.ok) {
+			const err = data as KeycloakErrorResponse;
+			throw new AuthError(
+				err.error ?? `http_${response.status}`,
+				err.error_description ?? `Request failed (${response.status})`
+			);
+		}
+		return data;
+	} finally {
+		clearTimeout(timeout);
 	}
-	return data;
 }
 
 function toStoredTokens(result: KeycloakTokenResponse, previous?: StoredTokens | null): StoredTokens {
@@ -89,6 +99,7 @@ export async function signInWithPassword(username: string, password: string): Pr
 			scope: SCOPES,
 		});
 	} catch (e) {
+		if (e instanceof LocalNetworkPermissionError) throw e;
 		if (e instanceof AuthError) {
 			if (e.code === "invalid_grant") {
 				throw new AuthError(e.code, "Invalid username or password.");
