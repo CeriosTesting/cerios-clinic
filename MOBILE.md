@@ -21,14 +21,14 @@ Run `pnpm mobile:test` to execute the mobile helper tests. This validates script
 
 Android calls its simulator an emulator; the command table uses "simulator" for both platforms.
 
-| Purpose                                           | Android                                       | iOS                                       |
-| ------------------------------------------------- | --------------------------------------------- | ----------------------------------------- |
-| Install dependencies and configure native tooling | `pnpm mobile:android:setup`                   | `pnpm mobile:ios:setup`                   |
-| Build a standalone simulator artifact             | `pnpm mobile:android:build:simulator`         | `pnpm mobile:ios:build:simulator`         |
-| Build, install, and launch                        | `pnpm mobile:android:run:local`               | `pnpm mobile:ios:run:local`               |
-| Install and launch an existing artifact           | `pnpm mobile:android:run:prebuilt <apk>`      | `pnpm mobile:ios:run:prebuilt <app>`      |
-| Run a Metro-based debug build                     | `pnpm mobile:android:dev`                     | `pnpm mobile:ios:dev`                     |
-| Start the GitHub release workflow                 | `pnpm mobile:android:publish <version> <ref>` | `pnpm mobile:ios:publish <version> <ref>` |
+| Purpose                                           | Android                                  | iOS                                  |
+| ------------------------------------------------- | ---------------------------------------- | ------------------------------------ |
+| Install dependencies and configure native tooling | `pnpm mobile:android:setup`              | `pnpm mobile:ios:setup`              |
+| Build a standalone simulator artifact             | `pnpm mobile:android:build:simulator`    | `pnpm mobile:ios:build:simulator`    |
+| Build, install, and launch                        | `pnpm mobile:android:run:local`          | `pnpm mobile:ios:run:local`          |
+| Install and launch an existing artifact           | `pnpm mobile:android:run:prebuilt <apk>` | `pnpm mobile:ios:run:prebuilt <app>` |
+| Run a Metro-based debug build                     | `pnpm mobile:android:dev`                | `pnpm mobile:ios:dev`                |
+| Publish Android and iOS simulator artifacts       | `pnpm mobile:publish <version-tag>`      | Same shared release                  |
 
 Boot the target first. Neither `run:local` nor `run:prebuilt` starts an emulator or simulator.
 
@@ -81,10 +81,11 @@ Standalone build locations:
 Publishing requires the GitHub CLI (`gh`) to be authenticated for this repository and authorized to run Actions.
 
 ```bash
-pnpm run mobile:android:publish v1.0.0 main
-pnpm run mobile:ios:publish v1.0.0 main
+pnpm run mobile:publish v0.2.6
 ```
 
-Each command starts its workflow and returns without waiting. Check the Actions run for completion. The workflow must exist on the default branch, and an existing version tag must point to the selected ref's commit.
+The root `package.json` version is the release source of truth. For a `0.2.6` release, create tag `v0.2.6` on the commit with that package version, then run this command once. The mobile workflow validates the tag and sets both app versions from the package version. The Docker publish workflow uses the same package version for its image tag and validates it when run from a release tag.
 
-These commands publish GitHub Release assets; they do not publish to the App Store or Play Store.
+The mobile workflow builds both platforms, verifies the built versions, and attaches both artifacts to one GitHub Release. Check the Actions run for completion.
+
+This command publishes GitHub Release assets; it does not publish to the App Store or Play Store.

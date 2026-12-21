@@ -653,44 +653,43 @@ The verification link should start with `http://localhost:8180/realms/clinic/log
 
 ## Useful Commands
 
-| Command                                           | Description                                                                             |
-| ------------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `pnpm run infra:up`                               | Start Docker containers (Postgres, Keycloak, Mailpit)                                   |
-| `pnpm run infra:down`                             | Stop and remove Docker containers                                                       |
-| `pnpm run db:migrate`                             | Run pending migrations interactively (prompts for a name if new migrations are created) |
-| `pnpm run db:migrate:deploy`                      | Apply existing migration files non-interactively (safe for CI / shared environments)    |
-| `pnpm run db:seed`                                | Create/reset all test users in DB and Keycloak                                          |
-| `pnpm run db:reset`                               | **⚠ Drops and recreates the database** (wipes all data)                                 |
-| `pnpm run db:studio`                              | Open Prisma Studio (visual DB browser) at http://localhost:5555                         |
-| `pnpm run dev`                                    | Start all 6 web apps in development mode (keep running while testing mobile)            |
-| `pnpm run build`                                  | Build all packages and apps for production                                              |
-| `pnpm run typecheck`                              | Build shared packages, then type-check all apps                                         |
-| `pnpm run lint`                                   | Build shared packages, then run Oxlint rules and TypeScript diagnostics                 |
-| `pnpm run docker:up`                              | Build and start everything via Docker (no Node.js required for testing)                 |
-| `pnpm run docker:down`                            | Stop all Docker containers (including apps)                                             |
-| `pnpm run docker:reset`                           | Wipe all data and rebuild everything from scratch                                       |
-| `docker logs clinic-keycloak -f`                  | Stream Keycloak logs                                                                    |
-| `docker logs clinic-postgres -f`                  | Stream PostgreSQL logs                                                                  |
-| `pnpm run mobile:check [android\|ios]`            | Check mobile development prerequisites; omit the platform to check both                 |
-| `pnpm run mobile:test`                            | Run mobile helper tests without building or launching the native app                    |
-| `pnpm run mobile:android:setup`                   | Install dependencies and generate Android SDK/JDK local configuration                   |
-| `pnpm run mobile:ios:setup`                       | Install dependencies and CocoaPods                                                      |
-| `pnpm run mobile:android:run:local`               | Build, install and launch a standalone Android emulator app                             |
-| `pnpm run mobile:ios:run:local`                   | Build, install and launch a standalone iOS simulator app                                |
-| `pnpm run mobile:android:run:prebuilt <apk>`      | Install and launch an existing APK                                                      |
-| `pnpm run mobile:ios:run:prebuilt <app>`          | Install and launch an existing simulator `.app`                                         |
-| `pnpm run mobile:android:build:simulator`         | Build a standalone Android emulator APK                                                 |
-| `pnpm run mobile:ios:build:simulator`             | Build a standalone iOS simulator app                                                    |
-| `pnpm run mobile:android:dev`                     | Run a Metro-based Android debug build                                                   |
-| `pnpm run mobile:ios:dev`                         | Run a Metro-based iOS debug build                                                       |
-| `pnpm run mobile:android:publish <version> <ref>` | Trigger the Android GitHub Release workflow                                             |
-| `pnpm run mobile:ios:publish <version> <ref>`     | Trigger the iOS simulator GitHub Release workflow                                       |
-| `pnpm run mobile:env:emulator`                    | Generate `apps/patient-mobile/.env` for emulator localhost testing (`10.0.2.2`)         |
-| `pnpm run mobile:env:ios-simulator`               | Generate `apps/patient-mobile/.env` for iOS simulator localhost testing                 |
-| `pnpm run mobile:env:lan`                         | Generate `apps/patient-mobile/.env` for physical device/LAN testing                     |
-| `pnpm run mobile:android:build:configured`        | Build the release APK with the existing environment (including LAN)                     |
-| `pnpm run mobile:android:build:install`           | Build and install the release APK with the existing environment (including LAN)         |
-| `pnpm run mobile:android:build:clean`             | Clean and rebuild the release APK with the existing environment                         |
+| Command                                      | Description                                                                             |
+| -------------------------------------------- | --------------------------------------------------------------------------------------- |
+| `pnpm run infra:up`                          | Start Docker containers (Postgres, Keycloak, Mailpit)                                   |
+| `pnpm run infra:down`                        | Stop and remove Docker containers                                                       |
+| `pnpm run db:migrate`                        | Run pending migrations interactively (prompts for a name if new migrations are created) |
+| `pnpm run db:migrate:deploy`                 | Apply existing migration files non-interactively (safe for CI / shared environments)    |
+| `pnpm run db:seed`                           | Create/reset all test users in DB and Keycloak                                          |
+| `pnpm run db:reset`                          | **⚠ Drops and recreates the database** (wipes all data)                                 |
+| `pnpm run db:studio`                         | Open Prisma Studio (visual DB browser) at http://localhost:5555                         |
+| `pnpm run dev`                               | Start all 6 web apps in development mode (keep running while testing mobile)            |
+| `pnpm run build`                             | Build all packages and apps for production                                              |
+| `pnpm run typecheck`                         | Build shared packages, then type-check all apps                                         |
+| `pnpm run lint`                              | Build shared packages, then run Oxlint rules and TypeScript diagnostics                 |
+| `pnpm run docker:up`                         | Build and start everything via Docker (no Node.js required for testing)                 |
+| `pnpm run docker:down`                       | Stop all Docker containers (including apps)                                             |
+| `pnpm run docker:reset`                      | Wipe all data and rebuild everything from scratch                                       |
+| `docker logs clinic-keycloak -f`             | Stream Keycloak logs                                                                    |
+| `docker logs clinic-postgres -f`             | Stream PostgreSQL logs                                                                  |
+| `pnpm run mobile:check [android\|ios]`       | Check mobile development prerequisites; omit the platform to check both                 |
+| `pnpm run mobile:test`                       | Run mobile helper tests without building or launching the native app                    |
+| `pnpm run mobile:android:setup`              | Install dependencies and generate Android SDK/JDK local configuration                   |
+| `pnpm run mobile:ios:setup`                  | Install dependencies and CocoaPods                                                      |
+| `pnpm run mobile:android:run:local`          | Build, install and launch a standalone Android emulator app                             |
+| `pnpm run mobile:ios:run:local`              | Build, install and launch a standalone iOS simulator app                                |
+| `pnpm run mobile:android:run:prebuilt <apk>` | Install and launch an existing APK                                                      |
+| `pnpm run mobile:ios:run:prebuilt <app>`     | Install and launch an existing simulator `.app`                                         |
+| `pnpm run mobile:android:build:simulator`    | Build a standalone Android emulator APK                                                 |
+| `pnpm run mobile:ios:build:simulator`        | Build a standalone iOS simulator app                                                    |
+| `pnpm run mobile:android:dev`                | Run a Metro-based Android debug build                                                   |
+| `pnpm run mobile:ios:dev`                    | Run a Metro-based iOS debug build                                                       |
+| `pnpm run mobile:publish <version-tag>`      | Build and publish the Android and iOS simulator apps from one release tag               |
+| `pnpm run mobile:env:emulator`               | Generate `apps/patient-mobile/.env` for emulator localhost testing (`10.0.2.2`)         |
+| `pnpm run mobile:env:ios-simulator`          | Generate `apps/patient-mobile/.env` for iOS simulator localhost testing                 |
+| `pnpm run mobile:env:lan`                    | Generate `apps/patient-mobile/.env` for physical device/LAN testing                     |
+| `pnpm run mobile:android:build:configured`   | Build the release APK with the existing environment (including LAN)                     |
+| `pnpm run mobile:android:build:install`      | Build and install the release APK with the existing environment (including LAN)         |
+| `pnpm run mobile:android:build:clean`        | Clean and rebuild the release APK with the existing environment                         |
 
 ---
 

@@ -10,11 +10,10 @@ const artifacts = {
 	android: path.join(appDir, "android/app/build/outputs/apk/release/app-release.apk"),
 	ios: path.join(appDir, "ios/build/mobile-simulator/Build/Products/Release-iphonesimulator/PatientMobile.app"),
 };
-const workflows = { android: "mobile-release.yml", ios: "ios-simulator-release.yml" };
 const usage =
-	"Usage: node mobile.mjs <android|ios> <build|local|prebuilt|publish> [arguments]\n" +
-	"  prebuilt <path> [device-id]\n" +
-	"  publish <version-tag> <branch-or-tag>";
+	"Usage: node mobile.mjs <android|ios> <build|local|prebuilt> [arguments]\n" +
+	"       node mobile.mjs publish <version-tag>\n" +
+	"  prebuilt <path> [device-id]";
 
 function fail(message) {
 	console.error(message);
@@ -45,6 +44,19 @@ function runAdb(args) {
 		.filter(Boolean)
 		.map(sdk => path.join(sdk, "platform-tools", executable));
 	run("adb", args, root, alternatives);
+}
+
+function publish(versionTag) {
+	if (!/^v\d+\.\d+\.\d+$/.test(versionTag)) fail(usage);
+	const packageVersion = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8")).version;
+	if (typeof packageVersion !== "string" || !/^\d+\.\d+\.\d+$/.test(packageVersion)) {
+		fail("Root package.json must contain a numeric semver version before publishing.");
+	}
+	if (versionTag !== `v${packageVersion}`) {
+		fail(`Release tag ${versionTag} must match the root package version v${packageVersion}.`);
+	}
+	run("git", ["check-ref-format", `refs/tags/${versionTag}`]);
+	run("gh", ["workflow", "run", "mobile-release.yml", "--ref", versionTag]);
 }
 
 function build() {
@@ -95,6 +107,12 @@ function install(artifact, device) {
 	}
 }
 
+if (platform === "publish") {
+	if (!action || args.length !== 0) fail(usage);
+	publish(action);
+	process.exit(0);
+}
+
 if (!Object.hasOwn(artifacts, platform)) fail(usage);
 
 switch (action) {
@@ -111,11 +129,6 @@ switch (action) {
 	case "prebuilt":
 		if (args.length < 1 || args.length > 2) fail(usage);
 		install(args[0], args[1]);
-		break;
-	case "publish":
-		if (args.length !== 2 || !/^[a-zA-Z0-9][a-zA-Z0-9._-]*$/.test(args[0])) fail(usage);
-		run("git", ["check-ref-format", `refs/tags/${args[0]}`]);
-		run("gh", ["workflow", "run", workflows[platform], "--ref", args[1], "-f", `version=${args[0]}`]);
 		break;
 	default:
 		fail(usage);
