@@ -661,7 +661,7 @@ The verification link should start with `http://localhost:8180/realms/clinic/log
 | `pnpm run db:seed`                           | Create/reset all test users in DB and Keycloak                                          |
 | `pnpm run db:reset`                          | **⚠ Drops and recreates the database** (wipes all data)                                 |
 | `pnpm run db:studio`                         | Open Prisma Studio (visual DB browser) at http://localhost:5555                         |
-| `pnpm run dev`                               | Start infrastructure and 6 web apps in development mode                                |
+| `pnpm run dev`                               | Start infrastructure and 6 web apps in development mode                                 |
 | `pnpm run build`                             | Build all packages and apps for production                                              |
 | `pnpm run docker:build`                      | Build packages and apps, then build and start the local Docker images                   |
 | `pnpm run typecheck`                         | Build shared packages, then type-check all apps                                         |
@@ -678,7 +678,7 @@ The verification link should start with `http://localhost:8180/realms/clinic/log
 | `docker logs clinic-keycloak -f`             | Stream Keycloak logs                                                                    |
 | `docker logs clinic-postgres -f`             | Stream PostgreSQL logs                                                                  |
 | `pnpm run mobile:check [android\|ios]`       | Check mobile development prerequisites; omit the platform to check both                 |
-| `pnpm run mobile:unittest`                       | Run mobile helper tests without building or launching the native app                    |
+| `pnpm run mobile:unittest`                   | Run mobile helper tests without building or launching the native app                    |
 | `pnpm run mobile:android:setup`              | Install dependencies and generate Android SDK/JDK local configuration                   |
 | `pnpm run mobile:ios:setup`                  | Install dependencies and CocoaPods                                                      |
 | `pnpm run mobile:android:run:local`          | Build, install and launch a standalone Android emulator app                             |
