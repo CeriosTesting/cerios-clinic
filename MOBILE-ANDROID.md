@@ -148,11 +148,11 @@ See [Test Accounts](README.md#test-accounts) for all accounts.
 
 ## Troubleshooting
 
-| Problem | Solution |
-| --- | --- |
-| `SDK location not found` | Run `node apps/patient-mobile/setup-android.mjs` or create `android/local.properties`. |
-| CMake errors with stale caches | Remove `android/app/.cxx`, `android/app/build`, and `android/build`, then rebuild. |
-| `adb devices` shows nothing | Check the USB cable and debugging prompt, or start the emulator. |
+| Problem                                  | Solution                                                                                              |
+| ---------------------------------------- | ----------------------------------------------------------------------------------------------------- |
+| `SDK location not found`                 | Run `node apps/patient-mobile/setup-android.mjs` or create `android/local.properties`.                |
+| CMake errors with stale caches           | Remove `android/app/.cxx`, `android/app/build`, and `android/build`, then rebuild.                    |
+| `adb devices` shows nothing              | Check the USB cable and debugging prompt, or start the emulator.                                      |
 | The app cannot reach the API or Keycloak | Start Docker services and verify `10.0.2.2` for an emulator or the LAN address for a physical device. |
-| Concurrent Gradle build error | Stop the Android Studio build or Gradle sync before running CLI builds. |
-| AGP or Kotlin plugin errors | Check React Native, Gradle, Kotlin, and native dependency compatibility. |
+| Concurrent Gradle build error            | Stop the Android Studio build or Gradle sync before running CLI builds.                               |
+| AGP or Kotlin plugin errors              | Check React Native, Gradle, Kotlin, and native dependency compatibility.                              |
