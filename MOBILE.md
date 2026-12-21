@@ -21,14 +21,14 @@ Run `pnpm mobile:test` to execute the mobile helper tests. This validates script
 
 Android calls its simulator an emulator; the command table uses "simulator" for both platforms.
 
-| Purpose | Android | iOS |
-| --- | --- | --- |
-| Install dependencies and configure native tooling | `pnpm mobile:android:setup` | `pnpm mobile:ios:setup` |
-| Build a standalone simulator artifact | `pnpm mobile:android:build:simulator` | `pnpm mobile:ios:build:simulator` |
-| Build, install, and launch | `pnpm mobile:android:run:local` | `pnpm mobile:ios:run:local` |
-| Install and launch an existing artifact | `pnpm mobile:android:run:prebuilt <apk>` | `pnpm mobile:ios:run:prebuilt <app>` |
-| Run a Metro-based debug build | `pnpm mobile:android:dev` | `pnpm mobile:ios:dev` |
-| Start the GitHub release workflow | `pnpm mobile:android:publish <version> <ref>` | `pnpm mobile:ios:publish <version> <ref>` |
+| Purpose                                           | Android                                       | iOS                                       |
+| ------------------------------------------------- | --------------------------------------------- | ----------------------------------------- |
+| Install dependencies and configure native tooling | `pnpm mobile:android:setup`                   | `pnpm mobile:ios:setup`                   |
+| Build a standalone simulator artifact             | `pnpm mobile:android:build:simulator`         | `pnpm mobile:ios:build:simulator`         |
+| Build, install, and launch                        | `pnpm mobile:android:run:local`               | `pnpm mobile:ios:run:local`               |
+| Install and launch an existing artifact           | `pnpm mobile:android:run:prebuilt <apk>`      | `pnpm mobile:ios:run:prebuilt <app>`      |
+| Run a Metro-based debug build                     | `pnpm mobile:android:dev`                     | `pnpm mobile:ios:dev`                     |
+| Start the GitHub release workflow                 | `pnpm mobile:android:publish <version> <ref>` | `pnpm mobile:ios:publish <version> <ref>` |
 
 Boot the target first. Neither `run:local` nor `run:prebuilt` starts an emulator or simulator.
 
@@ -50,11 +50,11 @@ Use `adb devices` or `xcrun simctl list devices` to find device IDs.
 
 Simulator and development commands overwrite `apps/patient-mobile/.env` with a platform-specific localhost profile. Standalone and configured builds embed this configuration at build time.
 
-| Command | Target | Host |
-| --- | --- | --- |
-| `pnpm run mobile:env:emulator` | Android emulator | `10.0.2.2` |
-| `pnpm run mobile:env:ios-simulator` | iOS simulator | `localhost` |
-| `pnpm run mobile:env:lan` | Device on the local network | Detected private IPv4 address |
+| Command                             | Target                      | Host                          |
+| ----------------------------------- | --------------------------- | ----------------------------- |
+| `pnpm run mobile:env:emulator`      | Android emulator            | `10.0.2.2`                    |
+| `pnpm run mobile:env:ios-simulator` | iOS simulator               | `localhost`                   |
+| `pnpm run mobile:env:lan`           | Device on the local network | Detected private IPv4 address |
 
 For LAN builds, the first available private IPv4 address is selected automatically. Set `MOBILE_LAN_IP`, or provide `--ip` to override it explicitly:
 

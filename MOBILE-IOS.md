@@ -119,11 +119,11 @@ The workflow creates or updates the release and attaches the simulator ZIP. An e
 
 ## Troubleshooting
 
-| Problem | Solution |
-| --- | --- |
-| Xcode is not selected | Set `DEVELOPER_DIR` to the active Xcode developer directory. |
-| First-launch setup or license is incomplete | Open Xcode and accept the license. |
-| Pods are missing or stale | Run `pnpm run mobile:ios:setup` again. |
-| Simulator runtime is unavailable | Install a runtime through Xcode Settings or Device Hub. |
-| The app cannot reach the API or Keycloak | Start Docker services and use `localhost` URLs for a simulator on the same Mac. |
-| Metro is stale after dependency changes | Restart Metro with `--reset-cache`. |
+| Problem                                     | Solution                                                                        |
+| ------------------------------------------- | ------------------------------------------------------------------------------- |
+| Xcode is not selected                       | Set `DEVELOPER_DIR` to the active Xcode developer directory.                    |
+| First-launch setup or license is incomplete | Open Xcode and accept the license.                                              |
+| Pods are missing or stale                   | Run `pnpm run mobile:ios:setup` again.                                          |
+| Simulator runtime is unavailable            | Install a runtime through Xcode Settings or Device Hub.                         |
+| The app cannot reach the API or Keycloak    | Start Docker services and use `localhost` URLs for a simulator on the same Mac. |
+| Metro is stale after dependency changes     | Restart Metro with `--reset-cache`.                                             |
