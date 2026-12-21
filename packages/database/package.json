@@ -9,13 +9,13 @@
 	},
 	"scripts": {
 		"build": "tsc -p tsconfig.build.json",
-		"generate": "dotenv -e ../../.env -- prisma generate",
-		"migrate:deploy": "dotenv -e ../../.env -- prisma migrate deploy",
-		"migrate:dev": "dotenv -e ../../.env -- prisma migrate dev",
-		"migrate:reset": "dotenv -e ../../.env -- prisma migrate reset --force",
+		"generate": "dotenv run -f ../../.env -- prisma generate",
+		"migrate:deploy": "dotenv run -f ../../.env -- prisma migrate deploy",
+		"migrate:dev": "dotenv run -f ../../.env -- prisma migrate dev",
+		"migrate:reset": "dotenv run -f ../../.env -- prisma migrate reset --force",
 		"postinstall": "prisma generate",
-		"seed": "dotenv -e ../../.env -- ts-node src/seed.ts",
-		"studio": "dotenv -e ../../.env -- prisma studio",
+		"seed": "dotenv run -f ../../.env -- ts-node src/seed.ts",
+		"studio": "dotenv run -f ../../.env -- prisma studio",
 		"typecheck": "tsc --noEmit"
 	},
 	"dependencies": {
