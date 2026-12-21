@@ -678,7 +678,7 @@ The verification link should start with `http://localhost:8180/realms/clinic/log
 | `docker logs clinic-keycloak -f`             | Stream Keycloak logs                                                                    |
 | `docker logs clinic-postgres -f`             | Stream PostgreSQL logs                                                                  |
 | `pnpm run mobile:check [android\|ios]`       | Check mobile development prerequisites; omit the platform to check both                 |
-| `pnpm run mobile:test`                       | Run mobile helper tests without building or launching the native app                    |
+| `pnpm run mobile:unittest`                       | Run mobile helper tests without building or launching the native app                    |
 | `pnpm run mobile:android:setup`              | Install dependencies and generate Android SDK/JDK local configuration                   |
 | `pnpm run mobile:ios:setup`                  | Install dependencies and CocoaPods                                                      |
 | `pnpm run mobile:android:run:local`          | Build, install and launch a standalone Android emulator app                             |

@@ -56,4 +56,4 @@ jobs:
           DATABASE_URL: postgresql://dummy:dummy@localhost:5432/dummy
 
       - name: Test mobile scripts
-        run: pnpm mobile:test
+        run: pnpm mobile:unittest

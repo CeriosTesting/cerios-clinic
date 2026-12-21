@@ -15,7 +15,7 @@ Run `pnpm mobile:check` to inspect shared and platform tooling. Use `pnpm mobile
 
 The report uses colors in interactive terminals and can disable them with `NO_COLOR`. Required failures exit with status 1; optional device and publishing checks are warnings.
 
-Run `pnpm mobile:test` to execute the mobile helper tests. This validates script behavior but does not build or launch the native app.
+Run `pnpm mobile:unittest` to execute the mobile helper tests. This validates script behavior but does not build or launch the native app.
 
 ## Shared commands
 
