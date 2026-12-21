@@ -109,13 +109,15 @@ Keep code signing enabled so the app can use Keychain to store login tokens. The
 
 ## Publishing
 
-First ensure the workflow exists on the default branch:
+On GitHub, open **Actions > Release Patient Mobile Apps**, select **Run workflow**, and choose the branch or tag to release. After the builds succeed, the workflow creates the matching version tag if necessary.
+
+Alternatively, if the version tag already exists, use:
 
 ```bash
 pnpm run mobile:publish v0.2.6
 ```
 
-This starts the shared Android and iOS simulator release. Select the release tag (for example, `v0.2.6`) as the workflow ref; the version is read from the root `package.json`, and the tag must match it.
+This starts the shared Android and iOS simulator release. The version is read from the root `package.json`; an existing matching tag must point to the selected commit.
 
 The workflow creates the release and attaches the Android APK and iOS simulator ZIP. The simulator `.app` cannot be installed on a physical iPhone.
 

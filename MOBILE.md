@@ -78,13 +78,15 @@ Standalone build locations:
 
 ## Publishing
 
-Publishing requires the GitHub CLI (`gh`) to be authenticated for this repository and authorized to run Actions.
+In GitHub, open **Actions > Release Patient Mobile Apps**, select **Run workflow**, choose the branch or tag to release, and run it. After both builds succeed, the workflow creates the matching tag if needed and publishes the release.
+
+Alternatively, publishing from the command line requires the GitHub CLI (`gh`) to be authenticated for this repository and authorized to run Actions, and an existing release tag:
 
 ```bash
 pnpm run mobile:publish v0.2.6
 ```
 
-The root `package.json` version is the release source of truth. For a `0.2.6` release, create tag `v0.2.6` on the commit with that package version, then run this command once. The mobile workflow validates the tag and sets both app versions from the package version. The Docker publish workflow uses the same package version for its image tag and validates it when run from a release tag.
+The root `package.json` version is the release source of truth. For a `0.2.6` release, the tag is `v0.2.6`. If that tag already exists, it must point to the selected commit. The mobile workflow sets both app versions from the package version. The Docker publish workflow uses the same package version for its image tag and validates it when run from a release tag.
 
 The mobile workflow builds both platforms, verifies the built versions, and attaches both artifacts to one GitHub Release. Check the Actions run for completion.
 

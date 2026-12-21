@@ -127,6 +127,12 @@ pnpm run mobile:android:build:clean
 
 Do not run Gradle clean or build commands concurrently with Android Studio builds.
 
+## Publishing
+
+On GitHub, open **Actions > Release Patient Mobile Apps**, select **Run workflow**, and choose the branch or tag to release. The workflow builds the Android APK and iOS simulator app, creates the matching version tag if necessary, and publishes both artifacts to a GitHub Release.
+
+The version comes from the root `package.json`. An existing matching tag must point to the selected commit. See [MOBILE.md](MOBILE.md#publishing) for command-line publishing.
+
 ## Android Studio
 
 1. Open `apps/patient-mobile/android` in Android Studio.
