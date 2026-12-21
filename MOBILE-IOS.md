@@ -87,6 +87,8 @@ pnpm --filter @clinic/patient-mobile start --reset-cache
 pnpm run mobile:ios:build:simulator
 ```
 
+The standalone build uses Xcode's quiet mode, which still shows warnings and errors.
+
 The output is written to:
 
 ```text

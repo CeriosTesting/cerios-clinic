@@ -73,6 +73,7 @@ jobs:
         working-directory: apps/patient-mobile
         run: |
           xcodebuild \
+            -quiet \
             -workspace ios/PatientMobile.xcworkspace \
             -scheme PatientMobile \
             -configuration Release \
@@ -86,8 +87,8 @@ jobs:
         run: |
           app="$RUNNER_TEMP/ios-build/Build/Products/Release-iphonesimulator/PatientMobile.app"
           test -f "$app/main.jsbundle"
-          lipo "$app/PatientMobile" -verify_arch arm64
-          lipo "$app/PatientMobile" -verify_arch x86_64
+          lipo -verify_arch arm64 "$app/PatientMobile"
+          lipo -verify_arch x86_64 "$app/PatientMobile"
           codesign --verify --deep --strict "$app"
           ditto -c -k --sequesterRsrc --keepParent "$app" "cerios-patient-ios-simulator-$VERSION.zip"
 
