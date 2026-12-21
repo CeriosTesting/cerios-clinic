@@ -5,7 +5,11 @@ import os from "node:os";
 import path from "node:path";
 import test from "node:test";
 
-void test("mobile release validates and publishes the selected commit's version tag", () => {
+void test("mobile release validates and publishes the selected commit's version tag", t => {
+	if (process.platform === "win32") {
+		t.skip("Requires Bash");
+		return;
+	}
 	const root = fs.mkdtempSync(path.join(os.tmpdir(), "clinic-release-test-"));
 	const repo = path.join(root, "repo");
 	const remote = path.join(root, "remote.git");
