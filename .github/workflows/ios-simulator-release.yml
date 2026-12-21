@@ -73,6 +73,7 @@ jobs:
         working-directory: apps/patient-mobile
         run: |
           xcodebuild \
+            -quiet \
             -workspace ios/PatientMobile.xcworkspace \
             -scheme PatientMobile \
             -configuration Release \

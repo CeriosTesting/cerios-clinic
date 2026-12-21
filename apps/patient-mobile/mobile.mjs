@@ -55,6 +55,7 @@ function build() {
 		run(
 			"xcodebuild",
 			[
+				"-quiet",
 				"-workspace",
 				"ios/PatientMobile.xcworkspace",
 				"-scheme",

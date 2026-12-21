@@ -86,6 +86,7 @@ process.exit(process.env.FAIL_COMMAND === require("node:path").basename(process.
 			const iosCalls = calls();
 			assert.deepEqual(iosCalls[0], ["setup-env.mjs", "ios-simulator"]);
 			assert.equal(iosCalls[1][0], "xcodebuild");
+			assert.ok(iosCalls[1].includes("-quiet"));
 			assert.ok(iosCalls[1].includes("Release"));
 			assert.ok(iosCalls[1].includes("iphonesimulator"));
 			assert.equal(run("android", "local").status, 0);
@@ -97,6 +98,7 @@ process.exit(process.env.FAIL_COMMAND === require("node:path").basename(process.
 			]);
 			assert.equal(run("ios", "local", "simulator-id").status, 0);
 			const localIosCalls = calls();
+			assert.ok(localIosCalls[1].includes("-quiet"));
 			assert.deepEqual(localIosCalls.slice(2), [
 				["xcrun", "simctl", "install", "simulator-id", builtIosApp],
 				["xcrun", "simctl", "launch", "simulator-id", "com.cerios.patient"],
