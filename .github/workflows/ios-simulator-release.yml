@@ -86,8 +86,8 @@ jobs:
         run: |
           app="$RUNNER_TEMP/ios-build/Build/Products/Release-iphonesimulator/PatientMobile.app"
           test -f "$app/main.jsbundle"
-          lipo -verify_arch arm64 "$app/PatientMobile"
-          lipo -verify_arch x86_64 "$app/PatientMobile"
+          lipo "$app/PatientMobile" -verify_arch arm64
+          lipo "$app/PatientMobile" -verify_arch x86_64
           codesign --verify --deep --strict "$app"
           ditto -c -k --sequesterRsrc --keepParent "$app" "cerios-patient-ios-simulator-$VERSION.zip"
 
