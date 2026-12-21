@@ -152,6 +152,50 @@ void test("checks iOS runtime, pods and platform support", () => {
 	}
 });
 
+void test("recognizes iOS simulator runtimes by identifier", () => {
+	const { root, app } = fixture();
+	try {
+		const run = (command, args) => {
+			if (command === "xcrun" && args.includes("runtimes")) {
+				return {
+					ok: true,
+					output: JSON.stringify({
+						runtimes: [
+							{
+								identifier: "com.apple.CoreSimulator.SimRuntime.iOS-18-0",
+								isAvailable: true,
+								name: "iOS 18.0",
+							},
+						],
+					}),
+					error: "",
+				};
+			}
+			if (command === "xcrun" && args.includes("devices")) {
+				return {
+					ok: true,
+					output: JSON.stringify({ devices: { ios: [{ name: "iPhone", state: "Booted" }] } }),
+					error: "",
+				};
+			}
+			return { ok: true, output: command === "pnpm" ? "12.29.0" : "available", error: "" };
+		};
+		const results = checkMobile({
+			platform: "darwin",
+			env: { DEVELOPER_DIR: "/custom/Xcode" },
+			projectRoot: root,
+			mobileDir: app,
+			home: root,
+			run,
+			target: "ios",
+		});
+		assert.equal(results.find(result => result.name === "iOS Simulator runtime").status, "OK");
+		assert.match(results.find(result => result.name === "iOS Simulator runtime").detail, /iOS 18\.0/);
+	} finally {
+		fs.rmSync(root, { recursive: true, force: true });
+	}
+});
+
 void test("distinguishes an installed Xcode from an unusable active selection", () => {
 	const { root, app } = fixture();
 	try {

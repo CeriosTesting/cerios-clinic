@@ -167,7 +167,10 @@ export function checkMobile({
 		if (runtimes.ok) {
 			try {
 				const available = JSON.parse(runtimes.output).runtimes.filter(
-					runtime => runtime.platform === "iOS" && runtime.isAvailable
+					runtime =>
+						runtime.isAvailable &&
+						(runtime.platform === "iOS" ||
+							/^com\.apple\.CoreSimulator\.SimRuntime\.iOS-/i.test(runtime.identifier ?? ""))
 				);
 				add(
 					group,

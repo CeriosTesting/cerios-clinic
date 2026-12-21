@@ -10,6 +10,8 @@ Run `pnpm mobile:check` to report the shared, Android, and iOS tooling and depen
 
 The iOS check uses the active Xcode selection, just like the build commands. If `DEVELOPER_DIR` is not set, run `DEVELOPER_DIR=/Applications/Xcode.app/Contents/Developer pnpm mobile:check` and use the same prefix for other iOS commands, unless you set it in your environment. Adjust the path if Xcode is installed elsewhere.
 
+Run `pnpm mobile:test` to execute the mobile helper tests with Node's test runner. This checks script behavior; it does not build or launch the native app.
+
 | Purpose                                           | Android                                       | iOS                                       |
 | ------------------------------------------------- | --------------------------------------------- | ----------------------------------------- |
 | Install dependencies and configure native tooling | `pnpm mobile:android:setup`                   | `pnpm mobile:ios:setup`                   |
