@@ -84,6 +84,8 @@ docker compose --profile apps up -d --pull always --remove-orphans
 
 The first run downloads all images (may take a few minutes). Subsequent runs start in about 10 seconds.
 
+In a repository checkout with pnpm installed, use `pnpm run docker:prebuilt` to pull and start pre-built images, or `pnpm run docker:up` to build and start application images from local source. Base and infrastructure images may still be downloaded.
+
 > ⚠️ **This does NOT re-import the Keycloak realm.** `--pull always` updates the application images, but Keycloak only imports `clinic-realm.json` when the realm does **not yet exist** in Postgres. Because Postgres data persists in a Docker volume, any realm changes in a new release (new clients, roles, flags like `verifyEmail`, SMTP settings, etc.) are **not** applied by a plain update.
 >
 > If release notes mention Keycloak/realm changes — or you hit authentication or registration issues after updating — do a full reset instead:
@@ -205,7 +207,7 @@ Open http://localhost:8025 to view the inbox.
 | -------------------------------------------------------------------- | ----------------------------------------------- |
 | `docker compose --profile apps up -d --pull always`                  | Pull latest images and start everything         |
 | `docker compose --profile apps up -d --pull always --remove-orphans` | Update existing installation (recommended)      |
-| `docker compose --profile apps up -d`                                | Start everything (no image pull)                |
+| `docker compose --profile apps up -d`                                | Start everything using pre-built images         |
 | `docker compose --profile apps down`                                 | Stop and remove all containers                  |
 | `docker compose --profile apps down -v`                              | Stop, remove containers **and delete all data** |
 | `docker compose --profile apps logs -f`                              | Stream logs from all services                   |

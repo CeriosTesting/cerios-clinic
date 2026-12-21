@@ -136,7 +136,7 @@ This builds packages first, then apps — in the correct order. It is also used 
 This starts PostgreSQL, Keycloak, and Mailpit inside Docker containers.
 
 ```bash
-pnpm run infra:up
+pnpm run docker:up postgres keycloak mailpit
 ```
 
 You should see output like:
@@ -160,21 +160,17 @@ docker ps
 # Look for clinic-keycloak — the STATUS column should show "healthy"
 ```
 
-> **If Keycloak never becomes healthy:** Check the logs with `docker logs clinic-keycloak --tail 50`. A common cause is that the database was not yet ready when Keycloak tried to connect. Run `pnpm run infra:down` and then `pnpm run infra:up` again to restart everything cleanly.
+> **If Keycloak never becomes healthy:** Check the logs with `docker logs clinic-keycloak --tail 50`. A common cause is that the database was not yet ready when Keycloak tried to connect. Run `pnpm run docker:down` and then `pnpm run docker:up` to restart the stack.
 
 ---
 
 ## Step 5 — Run Database Migrations
 
-This creates all the tables in PostgreSQL:
+The Docker stack applies existing migrations automatically. To create or apply migrations during development, run:
 
 ```bash
 pnpm run db:migrate
 ```
-
-On a fresh clone this applies all existing migrations automatically without any prompts.
-
-> If the tables already exist from a previous run you can skip this step.
 
 > **Note:** `db:migrate` uses `prisma migrate dev`, which is **interactive** — it will prompt you to name a new migration if one is detected. To apply existing migration files non-interactively (e.g. in CI or when deploying to a shared environment), use:
 >
@@ -186,7 +182,7 @@ On a fresh clone this applies all existing migrations automatically without any 
 
 ## Step 6 — Seed the Database
 
-This creates all the test users in both PostgreSQL and Keycloak:
+The Docker stack seeds the database and Keycloak automatically. To run the seed script manually, use:
 
 ```bash
 pnpm run db:seed
@@ -240,25 +236,26 @@ pnpm run db:migrate  # Re-applies all migrations to recreate the tables
 pnpm run db:seed     # Re-creates all test users in PostgreSQL and Keycloak
 ```
 
-> `db:reset` only affects PostgreSQL. If Keycloak already has the seed users from a previous run, `db:seed` may fail with "user already exists". In that case, delete the conflicting users in the [Keycloak admin console](http://localhost:8180) first, or re-run `pnpm run infra:down && pnpm run infra:up` to reset Keycloak as well (this wipes its database too).
+> `db:reset` only affects PostgreSQL. If Keycloak already has the seed users from a previous run, `db:seed` may fail with "user already exists". In that case, delete the conflicting users in the [Keycloak admin console](http://localhost:8180) first, or run `pnpm run docker:down --volumes` followed by `pnpm run docker:up` to reset Keycloak as well. This stops the full Docker stack and deletes its persistent volumes, including database data.
 
 ---
 
 ## Step 7 — Start the Web Application
 
-Start all six web services (3 APIs + 3 frontends) with a single command:
+The Docker stack already runs the web services. For hot-reload development, stop the six corresponding Docker services before starting their local equivalents, so their ports are free:
 
 ```bash
+pnpm run docker:down patient-portal doctor-portal assistant-portal api-patient api-doctor api-assistant
 pnpm run dev
 ```
 
-Each service is colour-coded in the terminal output. You can now open:
+PostgreSQL, Keycloak, Mailpit, and the admin services remain in Docker. Each local service is colour-coded in the terminal output. You can now open:
 
 - **Patient Portal** → http://localhost:5173
 - **Doctor Portal** → http://localhost:5174
 - **Assistant Portal** → http://localhost:5175
 
-Press `Ctrl + C` to stop all services.
+Press `Ctrl + C` to stop the local services. Run `pnpm run docker:up` to restore the full Docker stack.
 
 ---
 
@@ -407,7 +404,7 @@ Make sure the web services from Step 7 are already running (the APIs must be rea
 
 Use two terminals:
 
-1. Terminal A: `pnpm run dev` (keep running)
+1. Terminal A: keep the full Docker stack or the hot-reload services from Step 7 running
 2. Terminal B: mobile build/install commands below
 
 From the monorepo root, run:
@@ -637,7 +634,11 @@ Open http://localhost:8025 to view the inbox.
 
 Patient self-registration creates an unverified Keycloak user and sends a verification email through Mailpit. Login is blocked until the user clicks the link.
 
-1. Ensure the stack is running from a clean install so the updated realm import and service-account permissions are applied: `pnpm run docker:reset`.
+1. Ensure the stack is running from a clean install so the updated realm import and service-account permissions are applied. This deletes the persistent database data:
+   ```bash
+   pnpm run docker:down --volumes
+   pnpm run docker:up
+   ```
 2. Open the patient portal at http://localhost:5173 and click **Create account**.
 3. Fill in the form and submit. The portal confirms the account was created and points you to your inbox.
 4. Open Mailpit at http://localhost:8025. A **"Verify email"** message from `noreply@clinic.local` should appear within a few seconds.
@@ -655,20 +656,25 @@ The verification link should start with `http://localhost:8180/realms/clinic/log
 
 | Command                                      | Description                                                                             |
 | -------------------------------------------- | --------------------------------------------------------------------------------------- |
-| `pnpm run infra:up`                          | Start Docker containers (Postgres, Keycloak, Mailpit)                                   |
-| `pnpm run infra:down`                        | Stop and remove Docker containers                                                       |
 | `pnpm run db:migrate`                        | Run pending migrations interactively (prompts for a name if new migrations are created) |
 | `pnpm run db:migrate:deploy`                 | Apply existing migration files non-interactively (safe for CI / shared environments)    |
 | `pnpm run db:seed`                           | Create/reset all test users in DB and Keycloak                                          |
 | `pnpm run db:reset`                          | **⚠ Drops and recreates the database** (wipes all data)                                 |
 | `pnpm run db:studio`                         | Open Prisma Studio (visual DB browser) at http://localhost:5555                         |
-| `pnpm run dev`                               | Start all 6 web apps in development mode (keep running while testing mobile)            |
+| `pnpm run dev`                               | Start infrastructure and 6 web apps in development mode                                |
 | `pnpm run build`                             | Build all packages and apps for production                                              |
+| `pnpm run docker:build`                      | Build packages and apps, then build and start the local Docker images                   |
 | `pnpm run typecheck`                         | Build shared packages, then type-check all apps                                         |
 | `pnpm run lint`                              | Build shared packages, then run Oxlint rules and TypeScript diagnostics                 |
-| `pnpm run docker:up`                         | Build and start everything via Docker (no Node.js required for testing)                 |
+| `pnpm run lint:fix`                          | Run lint fixes for the monorepo                                                         |
+| `pnpm run format`                            | Format source files                                                                     |
+| `pnpm run format:check`                      | Check source formatting                                                                 |
+| `pnpm run check`                             | Run formatting, lint, and type checks                                                   |
+| `pnpm run docker:up`                         | Build and start everything via Docker                                                   |
 | `pnpm run docker:down`                       | Stop all Docker containers (including apps)                                             |
-| `pnpm run docker:reset`                      | Wipe all data and rebuild everything from scratch                                       |
+| `pnpm run docker:down --volumes`             | Stop the stack and delete its persistent volumes                                        |
+| `pnpm run docker:prebuilt`                   | Pull and start pre-built application images                                             |
+| `pnpm run docker:prebuilt:down`              | Stop pre-built application containers                                                   |
 | `docker logs clinic-keycloak -f`             | Stream Keycloak logs                                                                    |
 | `docker logs clinic-postgres -f`             | Stream PostgreSQL logs                                                                  |
 | `pnpm run mobile:check [android\|ios]`       | Check mobile development prerequisites; omit the platform to check both                 |
@@ -706,7 +712,7 @@ Docker Desktop is not running. Open Docker Desktop from the Start Menu and wait 
 ### Keycloak never becomes healthy / stays "starting"
 
 - Run `docker logs clinic-keycloak --tail 50` to see what is wrong.
-- The most common cause is a timing issue. Run `pnpm run infra:down` then `pnpm run infra:up` and wait 2 minutes.
+- The most common cause is a timing issue. Run `pnpm run docker:down` then `pnpm run docker:up` and wait 2 minutes.
 
 ### "Database connection refused" or Prisma errors
 
@@ -720,12 +726,7 @@ Docker Desktop is not running. Open Docker Desktop from the Start Menu and wait 
 
 ### Port already in use
 
-The `pnpm run dev` command automatically kills processes on ports 3001, 3002, 3003, 5173, 5174, and 5175 before starting. If that fails, you can free them manually:
-
-```bash
-# Windows PowerShell — find and kill a process on port 3001
-Get-Process -Id (Get-NetTCPConnection -LocalPort 3001).OwningProcess | Stop-Process -Force
-```
+For hot-reload development, first stop the conflicting Docker services as described in Step 7. Stop any previous local development session with `Ctrl + C` in its terminal. If a port is still occupied, identify the application using it before stopping it; Docker Desktop may own ports published by containers.
 
 ### Seeding fails with "user already exists"
 

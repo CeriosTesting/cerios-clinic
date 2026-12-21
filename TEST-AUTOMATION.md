@@ -283,8 +283,8 @@ curl -s http://localhost:3002/api/appointments \
 ### Keycloak not reachable
 
 - Make sure the infrastructure is running: `docker ps` should show `clinic-keycloak` as `healthy`.
-- If using Docker-only mode: `docker compose -f infra/docker-compose.yml --profile apps up -d`
-- If using dev mode: `pnpm run infra:up`
+- If using a repository checkout: `pnpm run docker:up`. For hot-reload development, follow [Step 7](DEVELOPMENT.md#step-7--start-the-web-application).
+- For a Docker-only installation without a checkout, see the [Quick Start](README.md#quick-start-pre-built-images--no-clone-needed).
 
 ---
 
